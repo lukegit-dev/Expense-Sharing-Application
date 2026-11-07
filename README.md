@@ -33,3 +33,20 @@ Luca is a Systems Administrator at FMO, based in Welwyn Garden City. He is comfo
 - Example
 #### 1.2.1.4 User Profile 4
 
+##Requirements
+The requirements for the Expense-Sharing Application have been identified while accommodating the needs of the target users. They have been split into two categories (Functional and Nonfunctional requirements). Functional requirements show the core features and operations that the application must provide, while non-functional requirements make sure that the application is up to standards in terms of usability, accessibility, and performance. These requirements will guide the design and development of the application ensuring the applications is built to a satisfactory standard. 
+
+###Functional Requirements
+|---|---|---|
+| No. |  | Description |
+| 1 | User authentication | The system must allow users to log in using their account details. |
+| 2 | Account management | The users should be able to view and update permitted personal account information (e.g. password). |
+| 3 | Role based access | The system must restrict access to features and information according to the users assigned roles (e.g. a team member should not have access to other team members personal information). |
+| 4 | Budget management | Authorised individuals should be able to create and edit budgets (e.g. finance staff should be able to set and manage budgets for different departments). |
+| 5 | Budget monitoring | The system should allow authorised users to monitor department expense against the set out budget. |
+| 6 | Expense entry | Users should be able to enter work related expenses. |
+| 7 | Expense categorisation | The expenses should be categorised to effectively review where the money is going. |
+| 8 | User administration | Authorised users should be able to create, update and remove user accounts. |
+| 9 | Department management | Authorised users should be able to view and manage department information.  |
+| 10 | Expense history | The submitted expenses should be tracked and be able to be viewed at later dates. |
+
