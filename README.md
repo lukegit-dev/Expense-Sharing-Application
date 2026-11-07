@@ -37,8 +37,8 @@ Luca is a Systems Administrator at FMO, based in Welwyn Garden City. He is comfo
 The requirements for the Expense-Sharing Application have been identified while accommodating the needs of the target users. They have been split into two categories (Functional and Nonfunctional requirements). Functional requirements show the core features and operations that the application must provide, while non-functional requirements make sure that the application is up to standards in terms of usability, accessibility, and performance. These requirements will guide the design and development of the application ensuring the applications is built to a satisfactory standard. 
 
 ###Functional Requirements
+| No. | Requirement | Description |
 |---|---|---|
-| No. |  | Description |
 | 1 | User authentication | The system must allow users to log in using their account details. |
 | 2 | Account management | The users should be able to view and update permitted personal account information (e.g. password). |
 | 3 | Role based access | The system must restrict access to features and information according to the users assigned roles (e.g. a team member should not have access to other team members personal information). |
