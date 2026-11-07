@@ -30,6 +30,7 @@ def init_db():
             CREATE TABLE IF NOT EXISTS Users (
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 Name TEXT NOT NULL,
+                Username TEXT UNIQUE,
                 Email TEXT UNIQUE,
                 Address TEXT,
                 password_hash TEXT,
@@ -99,7 +100,7 @@ def get_user_by_name(name):
     conn = get_connection()
     try:
         row = conn.execute(
-            "SELECT * FROM Users WHERE Name = ?", (name,)
+            "SELECT * FROM Users WHERE Username = ?", (name,)
         ).fetchone()
         return dict(row) if row else None
     finally:
@@ -119,14 +120,14 @@ def get_user_by_email(email):
 
 def create_user(name, email=None, password_hash=None, address=None,
                 department_id=None, title=None, title_m=None,
-                user_type="standard", user_status="enabled"):
+                user_type="standard", user_status="enabled", username=None):
     conn = get_connection()
     try:
         cur = conn.execute(
             """INSERT INTO Users
-               (Name, Email, Address, password_hash, Department_ID, Title, Title_M, Type, User_Status)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (name, email, address, password_hash, department_id, title, title_m, user_type, user_status),
+               (Name, Username, Email, Address, password_hash, Department_ID, Title, Title_M, Type, User_Status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (name, username or name, email, address, password_hash, department_id, title, title_m, user_type, user_status),
         )
         conn.commit()
         return cur.lastrowid
@@ -241,7 +242,7 @@ def get_user_by_identifier(identifier):
     conn = get_connection()
     try:
         row = conn.execute(
-            "SELECT * FROM Users WHERE Name = ? OR Email = ?",
+            "SELECT * FROM Users WHERE Username = ? OR Email = ?",
             (identifier, identifier),
         ).fetchone()
         return dict(row) if row else None
