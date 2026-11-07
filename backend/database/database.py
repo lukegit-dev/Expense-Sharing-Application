@@ -1,0 +1,341 @@
+import os
+import sqlite3
+import uuid
+from datetime import datetime, timedelta
+
+DB_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "main.db")
+)
+
+
+def get_connection():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def init_db():
+    conn = get_connection()
+    try:
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS Departments (
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                Name TEXT NOT NULL,
+                Supervisor_ID INTEGER,
+                FOREIGN KEY (Supervisor_ID) REFERENCES Users (ID)
+            );
+
+            CREATE TABLE IF NOT EXISTS Users (
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                Name TEXT NOT NULL,
+                Email TEXT UNIQUE,
+                Address TEXT,
+                password_hash TEXT,
+                Department_ID INTEGER,
+                Title TEXT,
+                Title_M TEXT,
+                Type TEXT DEFAULT 'standard',
+                User_Status TEXT DEFAULT 'enabled',
+                FOREIGN KEY (Department_ID) REFERENCES Departments (ID)
+            );
+
+            CREATE TABLE IF NOT EXISTS Budgets_table (
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                Department TEXT,
+                Year INTEGER,
+                Amount REAL
+            );
+
+            CREATE TABLE IF NOT EXISTS Expenses (
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_create_ID INTEGER,
+                Budget_Assigned_ID INTEGER,
+                Classification TEXT,
+                Transaction_Type TEXT,
+                Type TEXT,
+                FOREIGN KEY (user_create_ID) REFERENCES Users (ID),
+                FOREIGN KEY (Budget_Assigned_ID) REFERENCES Budgets_table (ID)
+            );
+
+            CREATE TABLE IF NOT EXISTS authentication (
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                session TEXT,
+                sessions TEXT,
+                session_id TEXT UNIQUE,
+                user INTEGER,
+                users INTEGER,
+                user_id INTEGER,
+                timelimit TEXT,
+                timelimits TEXT,
+                time_limit TEXT,
+                expires_at TEXT,
+                expiry TEXT,
+                created_at TEXT,
+                last_activity TEXT
+            );
+            """
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+# ---------- User helpers ----------
+
+def get_user_by_id(user_id):
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            "SELECT * FROM Users WHERE ID = ?", (user_id,)
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def get_user_by_name(name):
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            "SELECT * FROM Users WHERE Name = ?", (name,)
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def get_user_by_email(email):
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            "SELECT * FROM Users WHERE Email = ?", (email,)
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def create_user(name, email=None, password_hash=None, address=None,
+                department_id=None, title=None, title_m=None,
+                user_type="standard", user_status="enabled"):
+    conn = get_connection()
+    try:
+        cur = conn.execute(
+            """INSERT INTO Users
+               (Name, Email, Address, password_hash, Department_ID, Title, Title_M, Type, User_Status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (name, email, address, password_hash, department_id, title, title_m, user_type, user_status),
+        )
+        conn.commit()
+        return cur.lastrowid
+    finally:
+        conn.close()
+
+
+def set_user_status(user_id, status):
+    conn = get_connection()
+    try:
+        conn.execute("UPDATE Users SET User_Status = ? WHERE ID = ?", (status, user_id))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+# ---------- Department helpers ----------
+
+def get_department(department_id):
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            "SELECT * FROM Departments WHERE ID = ?", (department_id,)
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def create_department(name, supervisor_id=None):
+    conn = get_connection()
+    try:
+        cur = conn.execute(
+            "INSERT INTO Departments (Name, Supervisor_ID) VALUES (?, ?)",
+            (name, supervisor_id),
+        )
+        conn.commit()
+        return cur.lastrowid
+    finally:
+        conn.close()
+
+
+# ---------- Budget helpers ----------
+
+def create_budget(department, year, amount):
+    conn = get_connection()
+    try:
+        cur = conn.execute(
+            "INSERT INTO Budgets_table (Department, Year, Amount) VALUES (?, ?, ?)",
+            (department, year, amount),
+        )
+        conn.commit()
+        return cur.lastrowid
+    finally:
+        conn.close()
+
+
+def get_budget(budget_id):
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            "SELECT * FROM Budgets_table WHERE ID = ?", (budget_id,)
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+# ---------- Expense helpers ----------
+
+def create_expense(user_create_id, budget_assigned_id=None, classification=None,
+                   transaction_type=None, expense_type=None):
+    conn = get_connection()
+    try:
+        cur = conn.execute(
+            """INSERT INTO Expenses
+               (user_create_ID, Budget_Assigned_ID, Classification, Transaction_Type, Type)
+               VALUES (?, ?, ?, ?, ?)""",
+            (user_create_id, budget_assigned_id, classification, transaction_type, expense_type),
+        )
+        conn.commit()
+        return cur.lastrowid
+    finally:
+        conn.close()
+
+
+def get_expenses_by_user(user_id):
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            "SELECT * FROM Expenses WHERE user_create_ID = ?", (user_id,)
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+# ---------- Authentication helpers ----------
+
+SESSION_MINUTES = 15
+
+
+def _now():
+    return datetime.utcnow()
+
+
+def _expires():
+    return (_now() + timedelta(minutes=SESSION_MINUTES)).isoformat()
+
+
+def get_user_by_identifier(identifier):
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            "SELECT * FROM Users WHERE Name = ? OR Email = ?",
+            (identifier, identifier),
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def validate_user(identifier, password):
+    from werkzeug.security import check_password_hash
+
+    user = get_user_by_identifier(identifier)
+    if not user:
+        return None
+    stored = user.get("password_hash")
+    if stored is None or not check_password_hash(stored, password or ""):
+        return None
+    if (user.get("User_Status") or "enabled").lower() != "enabled":
+        return None
+    return user
+
+
+def create_session(user_id):
+    session_id = str(uuid.uuid4())
+    now = _now().isoformat()
+    expires = _expires()
+    conn = get_connection()
+    try:
+        conn.execute(
+            """INSERT INTO authentication
+               (session, sessions, session_id, user, users, user_id,
+                timelimit, timelimits, time_limit, expires_at, expiry,
+                created_at, last_activity)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (session_id, session_id, session_id,
+             user_id, user_id, user_id,
+             expires, expires, expires, expires, expires,
+             now, now),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return session_id
+
+
+def get_session(session_id):
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            "SELECT * FROM authentication WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+        if not row:
+            return None
+        data = dict(row)
+        expires = data.get("expires_at") or data.get("timelimit")
+        if expires:
+            try:
+                if datetime.fromisoformat(expires) < _now():
+                    return None
+            except ValueError:
+                pass
+        return data
+    finally:
+        conn.close()
+
+
+def extend_session(session_id, minutes=SESSION_MINUTES):
+    session = get_session(session_id)
+    if not session:
+        return False
+    new_expiry = (_now() + timedelta(minutes=minutes)).isoformat()
+    conn = get_connection()
+    try:
+        conn.execute(
+            """UPDATE authentication
+               SET timelimit = ?, timelimits = ?, time_limit = ?,
+                   expires_at = ?, expiry = ?, last_activity = ?
+               WHERE session_id = ?""",
+            (new_expiry, new_expiry, new_expiry, new_expiry, new_expiry,
+             _now().isoformat(), session_id),
+        )
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+
+def delete_session(session_id):
+    conn = get_connection()
+    try:
+        conn.execute("DELETE FROM authentication WHERE session_id = ?", (session_id,))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+init_db()
