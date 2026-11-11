@@ -92,7 +92,7 @@ Kayliegh is a Finance Manager at FMO, based in Luton. Her role mostly involves f
 
 Luca is a Systems Administrator at FMO, based in Welwyn Garden City. He is comfortable working with complex systems and interfaces, regularly using a Linux work laptop and has an Android mobile to manage networks and IT infrastructure, preferring graphical interfaces and is familiar with a range of advanced technical tools. Despite being confident with technology, Luca has mild learning difficulties alongside executive dysfunction, meaning he can sometimes struggle with organising tasks, maintaining focus, and can find working through complex problems more challenging. Despite this, when given clear instructions, he found that he can work more efficiently through a task when information is well structured and helps with his management.
 
-## 1.3  Features
+# 2.0  Features
 
 * Epic: Authentication & Sessions
 * Epic: Expense Management
@@ -103,3 +103,18 @@ Luca is a Systems Administrator at FMO, based in Welwyn Garden City. He is comfo
 * Epic: Help Guide/User Manual
 
 * Epic - High level Features of the program * 
+
+## 2.1 Feature Implementation
+
+### 2.1.1 Task: Authentication and Sessions
+
+**Database Table (specifically authentication and users)**
+Develop the Database, it's handler python in regards to the authentication and users table
+
+**Authentication pathway (python)**
+Develop the authentication backend, accept the provided username/email and hashed password and compare with the recorded entry in the database and if present 
+
+**Authentication UI/Functionality (HTML and python)**
+Develop the basic ui front end, purely the form and the making of the post request, tjhis is to test the functionality. IT does not need css, styling etc. 
+
+
