@@ -91,3 +91,15 @@ Kayliegh is a Finance Manager at FMO, based in Luton. Her role mostly involves f
 | **Accessibility needs** | Mild Learning Difficulties comorbid with executive dysfunction |
 
 Luca is a Systems Administrator at FMO, based in Welwyn Garden City. He is comfortable working with complex systems and interfaces, regularly using a Linux work laptop and has an Android mobile to manage networks and IT infrastructure, preferring graphical interfaces and is familiar with a range of advanced technical tools. Despite being confident with technology, Luca has mild learning difficulties alongside executive dysfunction, meaning he can sometimes struggle with organising tasks, maintaining focus, and can find working through complex problems more challenging. Despite this, when given clear instructions, he found that he can work more efficiently through a task when information is well structured and helps with his management.
+
+## 1.3  Features
+
+* Epic: Authentication & Sessions
+* Epic: Expense Management
+* Epic: Budget Management
+* Epic: User/Department Admin
+* Epic: UI & Accessibility
+* EPIC: Documentation
+* Epic: Help Guide/User Manual
+
+* Epic - High level Features of the program * 
