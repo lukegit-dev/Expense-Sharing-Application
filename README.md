@@ -99,10 +99,9 @@ Luca is a Systems Administrator at FMO, based in Welwyn Garden City. He is comfo
 * Epic: Budget Management
 * Epic: User/Department Admin
 * Epic: UI & Accessibility
-* EPIC: Documentation
+* Epic: Documentation
 * Epic: Help Guide/User Manual
-
-* Epic - High level Features of the program * 
+* Epic: High level Features of the program
 
 ## 2.1 Feature Implementation
 
