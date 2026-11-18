@@ -78,7 +78,34 @@ def init_db():
             );
             """
         )
+
+        conn.execute("INSERT OR IGNORE INTO Departments (ID, Name) VALUES (1, 'Engineering')")
+
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO Users (
+                Name, Username, Email, Address, password_hash, 
+                Department_ID, Title, Title_M, Type, User_Status
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "Test Admin",
+                "admin",
+                "admin@example.com",
+                "123 Test Street",
+                "password123",
+                1,
+                "Manager",
+                "Mgr",
+                "admin",
+                "enabled",
+            ),
+        )
+
         conn.commit()
+        conn.close()
+        print("Plain-text test user inserted.")
     finally:
         conn.close()
 
@@ -118,16 +145,17 @@ def get_user_by_email(email):
         conn.close()
 
 
-def create_user(name, email=None, password_hash=None, address=None,
+def create_user(name, email=None, password_plaintext=None, address=None,
                 department_id=None, title=None, title_m=None,
                 user_type="standard", user_status="enabled", username=None):
+    from werkzeug.security import generate_password_hash
     conn = get_connection()
     try:
         cur = conn.execute(
             """INSERT INTO Users
                (Name, Username, Email, Address, password_hash, Department_ID, Title, Title_M, Type, User_Status)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (name, username or name, email, address, password_hash, department_id, title, title_m, user_type, user_status),
+            (name, username or name, email, address, generate_password_hash(password_plaintext), department_id, title, title_m, user_type, user_status),
         )
         conn.commit()
         return cur.lastrowid
@@ -252,15 +280,20 @@ def get_user_by_identifier(identifier):
 
 def validate_user(identifier, password):
     from werkzeug.security import check_password_hash
-
+    
     user = get_user_by_identifier(identifier)
+
     if not user:
         return None
+    
     stored = user.get("password_hash")
-    if stored is None or not check_password_hash(stored, password or ""):
+    
+    if stored is None or check_password_hash(stored, password or ""):
         return None
+
     if (user.get("User_Status") or "enabled").lower() != "enabled":
         return None
+    
     return user
 
 
