@@ -1,4 +1,5 @@
 import uuid
+from flask import request
 
 from .database.database import (
     get_user_by_identifier,
@@ -8,6 +9,12 @@ from .database.database import (
 
 
 def login(res_type, params):
+    if request.method != "POST":
+        return {"status": "error", "message": "Login requires a POST request"}, 405
+
+    if any(k in request.args for k in ("password", "email", "username")):
+        return {"status": "error", "message": "Credentials must not be sent in URL parameters"}, 400
+    
     params = params or {}
 
     # Support username+password and email+password modes.
