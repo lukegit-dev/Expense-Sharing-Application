@@ -25,11 +25,19 @@ def web_file(filename):
 
 @app.route("/backend/<resource>/<res_type>", methods=["GET", "POST"], strict_slashes=False)
 def backend_handler(resource, res_type):
-    params = request.args.to_dict()
-    if request.is_json:
-        body = request.get_json(silent=True)
-        if isinstance(body, dict):
-            params = {**params, **body}
+    if request.method == "GET":
+        params = request.args.to_dict()
+    else:
+        params = {}
+        if request.is_json:
+            body = request.get_json(silent=True)
+            if isinstance(body, dict):
+                params = {**params, **body}
+        elif request.form:
+            params = request.form.to_dict()
+
+    if resource == "auth" and request.method != "POST":
+        return jsonify({"status": "error", "message": "Method not allowed: Use POST."}), 405
 
     result = backend_handle(resource, res_type, params)
 
