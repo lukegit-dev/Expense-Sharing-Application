@@ -1,5 +1,5 @@
 import uuid
-from flask import request
+from flask import request, redirect, url_for
 
 from .database.database import (
     get_user_by_identifier,
@@ -27,7 +27,10 @@ def login(res_type, params):
 
     session_id = create_session(user.get("ID"))
 
-    return {
+    return redirect(
+        url_for("login_destination", session_ID=session_id)
+    )
+    """return {
         "status": "success",
         "message": "Login successful",
         "session_id": session_id,
@@ -41,4 +44,4 @@ def login(res_type, params):
             "department_id": user.get("Department_ID"),
             "user_status": user.get("User_Status"),
         },
-    }
+    }"""
