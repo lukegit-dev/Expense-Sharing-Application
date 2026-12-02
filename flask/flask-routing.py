@@ -1,17 +1,15 @@
 import os
 import sys
+from flask import Flask, request, jsonify, send_from_directory, render_template
+from backend.dispatch import handle as backend_handle
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-from flask import Flask, request, jsonify, send_from_directory
-from backend.dispatch import handle as backend_handle
-
-app = Flask(__name__)
-
 WEB_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "web"))
 
+app = Flask(__name__, template_folder=WEB_DIR)
 
 @app.route("/")
 def index():
@@ -21,6 +19,16 @@ def index():
 @app.route("/web/<path:filename>")
 def web_file(filename):
     return send_from_directory(WEB_DIR, filename)
+
+
+@app.route("/web/index.html")
+def login_destination():
+    session_id = request.args.get("session_ID")
+
+    return render_template(
+        "index.html",
+        session_ID=session_id
+    )
 
 
 @app.route("/backend/<resource>/<res_type>", methods=["GET", "POST"], strict_slashes=False)

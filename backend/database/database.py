@@ -353,7 +353,7 @@ def delete_session(session_id):
 
 
 init_db()
-print("Database:", get_user_by_email("admin@example.com"))
+
 create_user(
     name="Test Admin",
     username="admin",
@@ -362,7 +362,7 @@ create_user(
     address="123 Test Street",
     department_id=1,
     title="Manager",
-    title_m="Mgr",
+    title_m="Mr",
     user_type="admin",
     user_status="enabled",
 )
