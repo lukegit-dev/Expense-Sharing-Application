@@ -1,7 +1,7 @@
 
-from backend.database.database import get_connection
-from werkzeug.security import generate_password_hash
 import sqlite3
+from werkzeug.security import generate_password_hash
+from backend.database.database import get_connection
 
 
 USER_COLUMNS = """
@@ -14,7 +14,8 @@ VALID_STATUSES = {"enabled", "disabled"}
 
 
 def list_users():
-    """Return all registered users without password hashes."""
+    """Return all users without password hashes."""
+
     conn = get_connection()
 
     try:
@@ -29,7 +30,8 @@ def list_users():
 
 
 def find_user(user_id):
-    """Return a single user using their unique ID."""
+    """Find a user by their unique ID."""
+
     conn = get_connection()
 
     try:
@@ -52,10 +54,10 @@ def validate_details(data):
             raise ValueError(f"{field.capitalize()} is required")
 
     if "@" in data["username"]:
-        raise ValueError("Username cannot contain an @ symbol")
+        raise ValueError("Invalid username")
 
     if "@" not in data["email"]:
-        raise ValueError("A valid email address is required")
+        raise ValueError("Invalid email address")
 
     if data.get("type", "standard") not in VALID_ROLES:
         raise ValueError("Invalid user role")
@@ -65,7 +67,7 @@ def validate_details(data):
 
 
 def add_user(data):
-    """Create a new user account with a hashed password."""
+    """Create a new user account."""
 
     validate_details(data)
 
@@ -101,12 +103,116 @@ def add_user(data):
         )
 
         conn.commit()
-
         return cursor.lastrowid
 
     except sqlite3.IntegrityError as error:
         raise ValueError(
-            "Username or email already exists, or department is invalid"
+            "Duplicate username/email or invalid department"
+        ) from error
+
+    finally:
+        conn.close()
+
+
+def update_user(user_id, data, actor_id=None):
+    """Update an existing user account."""
+
+    validate_details(data)
+
+    role = data.get("type", "standard")
+    status = data.get("user_status", "enabled")
+    password = data.get("password", "")
+
+    if password and (
+        not isinstance(password, str) or len(password) < 8
+    ):
+        raise ValueError(
+            "Password must contain at least 8 characters"
+        )
+
+    if actor_id == user_id and (
+        role != "admin" or status != "enabled"
+    ):
+        raise ValueError(
+            "You cannot disable or demote your own account"
+        )
+
+    conn = get_connection()
+
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+
+        existing = conn.execute(
+            "SELECT Type, User_Status FROM Users WHERE ID = ?",
+            (user_id,)
+        ).fetchone()
+
+        if not existing:
+            return False
+
+        if (
+            existing["Type"] == "admin"
+            and existing["User_Status"] == "enabled"
+            and (role != "admin" or status != "enabled")
+        ):
+            count = conn.execute(
+                """
+                SELECT COUNT(*) FROM Users
+                WHERE Type = 'admin'
+                AND User_Status = 'enabled'
+                """
+            ).fetchone()[0]
+
+            if count <= 1:
+                raise ValueError(
+                    "At least one enabled administrator is required"
+                )
+
+        conn.execute(
+            """
+            UPDATE Users
+            SET Name = ?, Username = ?, Email = ?,
+                Address = ?, Department_ID = ?,
+                Title = ?, Title_M = ?, Type = ?,
+                User_Status = ?
+            WHERE ID = ?
+            """,
+            (
+                data["name"].strip(),
+                data["username"].strip(),
+                data["email"].strip(),
+                data.get("address"),
+                data.get("department_id") or None,
+                data.get("title"),
+                data.get("title_m"),
+                role,
+                status,
+                user_id
+            )
+        )
+
+        if password:
+            conn.execute(
+                "UPDATE Users SET password_hash = ? WHERE ID = ?",
+                (generate_password_hash(password), user_id)
+            )
+
+        if (
+            password
+            or role != existing["Type"]
+            or status != existing["User_Status"]
+        ):
+            conn.execute(
+                "DELETE FROM authentication WHERE user_id = ?",
+                (user_id,)
+            )
+
+        conn.commit()
+        return True
+
+    except sqlite3.IntegrityError as error:
+        raise ValueError(
+            "Duplicate username/email or invalid department"
         ) from error
 
     finally:
