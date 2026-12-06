@@ -217,3 +217,64 @@ def update_user(user_id, data, actor_id=None):
 
     finally:
         conn.close()
+
+
+def remove_user(user_id, actor_id=None):
+    """Delete an existing user safely."""
+
+    if user_id == actor_id:
+        raise ValueError("You cannot delete your own account")
+
+    conn = get_connection()
+
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+
+        user = conn.execute(
+            "SELECT Type, User_Status FROM Users WHERE ID = ?",
+            (user_id,)
+        ).fetchone()
+
+        if not user:
+            return False
+
+        if (
+            user["Type"] == "admin"
+            and user["User_Status"] == "enabled"
+        ):
+            count = conn.execute(
+                """
+                SELECT COUNT(*) FROM Users
+                WHERE Type = 'admin'
+                AND User_Status = 'enabled'
+                """
+            ).fetchone()[0]
+
+            if count <= 1:
+                raise ValueError(
+                    "Cannot delete the last enabled administrator"
+                )
+
+        conn.execute(
+            "DELETE FROM authentication WHERE user_id = ?",
+            (user_id,)
+        )
+
+        conn.execute(
+            "DELETE FROM Users WHERE ID = ?",
+            (user_id,)
+        )
+
+        conn.commit()
+        return True
+
+    except sqlite3.IntegrityError as error:
+        conn.rollback()
+
+        raise ValueError(
+            "Account is linked to existing records. "
+            "Disable it instead."
+        ) from error
+
+    finally:
+        conn.close()
