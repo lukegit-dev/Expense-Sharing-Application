@@ -45,7 +45,7 @@ def authenticate_admin(params):
 
     extend_session(session_id)
 
-    return user, Nonefrom flask import request
+    return user, None
 
 def user_admin(res_type, params):
     """Handle authenticated user administration requests."""
