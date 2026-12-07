@@ -1,19 +1,14 @@
-try:
-    from backend.database.database import delete_session
-except ImportError:
-    from database.database import delete_session
+from flask import request, session, redirect
+from backend.database.database import delete_session
 
 
 def logout(res_type, params):
-    params = params or {}
-    session_id = params.get("session_id")
+    if request.method != "POST":
+        return {"message": "Logout requires POST"}, 405
+
+    session_id = session.get("session_id")
     if session_id:
-        try:
-            delete_session(session_id)
-        except Exception:
-            pass
-    return {
-        "status": "success",
-        "message": "Logout successful",
-        "session_id": session_id,
-    }
+        delete_session(session_id)
+
+    session.clear()
+    return redirect("/web/init/login.html", code=303)

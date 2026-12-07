@@ -1,11 +1,13 @@
 $url = "http://127.0.0.1:5000"
+$headers = @{ Origin = $url }
+$credential = Get-Credential -UserName "admin" -Message "Local test administrator"
+Invoke-WebRequest -Uri "$url/backend/login/username" -Method POST -Headers $headers -Body @{ username = $credential.UserName; password = $credential.GetNetworkCredential().Password } -SessionVariable webSession -UseBasicParsing | Out-Null
 
 # Test 1: Create User
 Write-Host "`nTest 1: Create User"
 Write-Host "Function: add_user()"
 
 $data = @{
-    session_id = $session
     name = "Test User"
     username = "testuser"
     email = "test@example.com"
@@ -14,13 +16,13 @@ $data = @{
     user_status = "enabled"
 } | ConvertTo-Json
 
-Write-Host "Input: $data"
+Write-Host "Input: Test User, testuser, test@example.com (password omitted)"
 Write-Host "Expected Outcome: New user added to database"
 
 try {
     $response = Invoke-RestMethod `
         -Uri "$url/backend/users/create" `
-        -Method POST `
+        -Method POST -WebSession $webSession -Headers $headers `
         -ContentType "application/json" `
         -Body $data
 
@@ -40,14 +42,14 @@ try {
 # Test 2: Create Duplicate User
 Write-Host "`nTest 2: Create Duplicate User"
 Write-Host "Function: add_user()"
-Write-Host "Input: $data"
+Write-Host "Input: Test User, testuser, test@example.com (password omitted)"
 Write-Host "Before: User already exists"
 Write-Host "Expected Outcome: HTTP 400 - Duplicate user rejected"
 
 try {
     $response = Invoke-RestMethod `
         -Uri "$url/backend/users/create" `
-        -Method POST `
+        -Method POST -WebSession $webSession -Headers $headers `
         -ContentType "application/json" `
         -Body $data
 
@@ -71,7 +73,7 @@ Write-Host "Input: User ID $userId"
 Write-Host "Expected Outcome: Test User returned"
 
 $response = Invoke-RestMethod `
-    -Uri "$url/backend/users/get?session_id=$session&user_id=$userId"
+    -Uri "$url/backend/users/get?user_id=$userId" -WebSession $webSession
 
 if ($response.user.Name -eq "Test User") {
     Write-Host "PASS" -ForegroundColor Green
