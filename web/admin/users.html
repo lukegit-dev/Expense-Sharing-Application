@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title>User Management</title>
     <link rel="stylesheet" href="/web/admin/admin.css">
 </head>
@@ -19,46 +21,62 @@
         </nav>
     </header>
 
-    <hr>
-
     <main>
+
         <p>
             <a href="../admin.html">Administration</a>
             / User Management
         </p>
 
-        <h2>User Management</h2>
+        <div class="page-heading">
+            <div>
+                <h2>User Management</h2>
+                <p>View and manage user accounts.</p>
+            </div>
 
-        <p>View and manage user accounts.</p>
+            <a href="user-create.html" class="primary-link">
+                + Create User
+            </a>
+        </div>
 
-        <a href="user-create.html" class="primary-link">+ Create User</a>
-        <p>
-            <label>Search Users:</label>
-            <input type="text" placeholder="Name or username">
-        </p>
+        <div class="filter-bar">
 
-        <p>
-            <label>Department:</label>
+            <div>
+                <label for="userSearch">Search Users</label>
+                <input type="search" id="userSearch"
+                       placeholder="Name or username">
+            </div>
 
-            <select>
-                <option>All Departments</option>
-                <option>IT</option>
-                <option>Finance</option>
-                <option>Sales</option>
-            </select>
+            <div>
+                <label for="departmentFilter">Department</label>
 
-            <label>Status:</label>
+                <select id="departmentFilter">
+                    <option value="">All Departments</option>
+                    <option value="1">IT</option>
+                    <option value="2">Finance</option>
+                    <option value="3">Sales</option>
+                </select>
+            </div>
 
-            <select>
-                <option>All Accounts</option>
-                <option>Enabled</option>
-                <option>Disabled</option>
-            </select>
+            <div>
+                <label for="statusFilter">Status</label>
 
-            <button type="button">Filter</button>
-        </p>
+                <select id="statusFilter">
+                    <option value="">All Accounts</option>
+                    <option value="enabled">Enabled</option>
+                    <option value="disabled">Disabled</option>
+                </select>
+            </div>
+
+            <button type="button" id="filterButton">Filter</button>
+
+        </div>
+
         <h3>Existing Users</h3>
-        <table>
+
+        <p id="message" role="status"></p>
+
+        <table id="userTable">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -72,59 +90,19 @@
                 </tr>
             </thead>
 
-            <tbody>
-                <tr>
-                    <td>1</td>
-                    <td>John Smith</td>
-                    <td>jsmith</td>
-                    <td>john@example.com</td>
-                    <td>IT</td>
-                    <td>Administrator</td>
-                    <td>Enabled</td>
-                    <td>
-                        <a href="user.html?user_id=1" class="action-link">Open</a>
-                        <a href="user-edit.html?user_id=1" class="action-link">Edit</a>
-                    </td>
-                </tr>
+            <tbody id="userTableBody">
 
-                <tr>
-                    <td>2</td>
-                    <td>Sarah Jones</td>
-                    <td>sjones</td>
-                    <td>sarah@example.com</td>
-                    <td>Finance</td>
-                    <td>Team Leader</td>
-                    <td>Enabled</td>
-                    <td>
-                        <a href="user.html?user_id=2" class="action-link">Open</a>
-                        <a href="user-edit.html?user_id=2" class="action-link">Edit</a>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>3</td>
-                    <td>David Brown</td>
-                    <td>dbrown</td>
-                    <td>david@example.com</td>
-                    <td>Finance</td>
-                    <td>Standard User</td>
-                    <td>Disabled</td>
-                    <td>
-                        <a href="user.html?user_id=3" class="action-link">Open</a>
-                        <a href="user-edit.html?user_id=3" class="action-link">Edit</a>
-                    </td>
-                </tr>
             </tbody>
         </table>
 
-        <p>Showing 3 users</p>
+        <p id="userCount">Loading users...</p>
 
         <button type="button">Previous</button>
         <button type="button">Next</button>
-        
-        
 
     </main>
+
+    <script src="/web/admin/admin.js"></script>
 
 </body>
 </html>

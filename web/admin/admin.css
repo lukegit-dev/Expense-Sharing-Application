@@ -19,14 +19,11 @@ p {
     line-height: 1.5;
 }
 
-a {
-    color: #245a91;
-}
-
 hr {
     border: none;
     border-top: 1px solid #ccc;
 }
+
 
 /* Header and navigation */
 
@@ -54,6 +51,25 @@ nav a:hover {
     text-decoration: underline;
 }
 
+
+/* General links */
+
+a {
+    color: #245a91;
+    text-decoration: none;
+}
+
+a:hover {
+    color: #163c63;
+    text-decoration: underline;
+}
+
+a:focus-visible {
+    outline: 2px solid #245a91;
+    outline-offset: 3px;
+}
+
+
 /* Administration sections */
 
 section {
@@ -66,6 +82,7 @@ section {
 section h3 {
     margin-top: 0;
 }
+
 
 /* User tables */
 
@@ -92,6 +109,7 @@ tbody tr:hover {
 td a {
     margin-right: 8px;
 }
+
 
 /* Form styling */
 
@@ -124,6 +142,7 @@ textarea {
     vertical-align: top;
 }
 
+
 /* Button styling */
 
 button {
@@ -139,17 +158,6 @@ button:hover {
     background-color: #d5d5d5;
 }
 
-/* General links */
-
-a {
-    color: #245a91;
-    text-decoration: none;
-}
-
-a:hover {
-    color: #163c63;
-    text-decoration: underline;
-}
 
 /* Action links */
 
@@ -170,6 +178,7 @@ a:hover {
     text-decoration: none;
 }
 
+
 /* Primary actions */
 
 .primary-link {
@@ -187,9 +196,67 @@ a:hover {
     text-decoration: none;
 }
 
-/* Keyboard navigation */
 
-a:focus-visible {
-    outline: 2px solid #245a91;
-    outline-offset: 3px;
+/* Page heading */
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.page-heading h2 {
+    margin-bottom: 5px;
+}
+
+.page-heading p {
+    margin-top: 0;
+    color: #666;
+}
+
+
+/* Search and filtering */
+
+.filter-bar {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 15px;
+    background-color: white;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+}
+
+.filter-bar label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+    min-width: 0;
+}
+
+.filter-bar input {
+    width: 220px;
+}
+
+
+/* Account status indicators */
+
+.status-enabled,
+.status-disabled {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.status-enabled {
+    background-color: #e1f0e4;
+    color: #246b35;
+}
+
+.status-disabled {
+    background-color: #f5e1e1;
+    color: #982b2b;
 }
