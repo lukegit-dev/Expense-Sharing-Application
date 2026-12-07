@@ -1,8 +1,25 @@
 /* Sidebar */
 
+.main-layout {
+    display: flex;
+    height: 100dvb; /* full height sidebar */
+    overflow: hidden; 
+}
+
 .sidebar {
     width: var(--sidebar-width);
     flex-shrink: 0;
-    background: rgb(150, 150, 255);  /* Issue with colour in flask... */
+    box-sizing: border-box;
+    background: rgb(100, 175, 255);
     display: flex;
+    flex-direction: column;
+    padding: 1.5rem 1rem;
+}
+
+/* Navigation */
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
 }
