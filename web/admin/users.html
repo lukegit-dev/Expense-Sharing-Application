@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>User Management</title>
+    <link rel="stylesheet" href="/web/admin/admin.css">
 </head>
 
 <body>
@@ -30,7 +31,7 @@
 
         <p>View and manage user accounts.</p>
 
-        <a href="user-create.html">Create User</a>
+        <a href="user-create.html" class="primary-link">+ Create User</a>
         <p>
             <label>Search Users:</label>
             <input type="text" placeholder="Name or username">
@@ -57,7 +58,7 @@
             <button type="button">Filter</button>
         </p>
         <h3>Existing Users</h3>
-        <table border="1">
+        <table>
             <thead>
                 <tr>
                     <th>ID</th>
@@ -81,8 +82,8 @@
                     <td>Administrator</td>
                     <td>Enabled</td>
                     <td>
-                        <a href="user.html?user_id=1">Open</a>
-                        <a href="user-edit.html?user_id=1">Edit</a>
+                        <a href="user.html?user_id=1" class="action-link">Open</a>
+                        <a href="user-edit.html?user_id=1" class="action-link">Edit</a>
                     </td>
                 </tr>
 
@@ -95,8 +96,8 @@
                     <td>Team Leader</td>
                     <td>Enabled</td>
                     <td>
-                        <a href="user.html?user_id=2">Open</a>
-                        <a href="user-edit.html?user_id=2">Edit</a>
+                        <a href="user.html?user_id=2" class="action-link">Open</a>
+                        <a href="user-edit.html?user_id=2" class="action-link">Edit</a>
                     </td>
                 </tr>
 
@@ -109,8 +110,8 @@
                     <td>Standard User</td>
                     <td>Disabled</td>
                     <td>
-                        <a href="user.html?user_id=3">Open</a>
-                        <a href="user-edit.html?user_id=3">Edit</a>
+                        <a href="user.html?user_id=3" class="action-link">Open</a>
+                        <a href="user-edit.html?user_id=3" class="action-link">Edit</a>
                     </td>
                 </tr>
             </tbody>
