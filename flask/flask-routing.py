@@ -1,11 +1,14 @@
 import os
 import sys
-from flask import Flask, request, jsonify, send_from_directory, render_template
-from backend.dispatch import handle as backend_handle
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
+
+
+from flask import Flask, request, jsonify, send_from_directory, render_template
+from backend.dispatch import handle as backend_handle
+
 
 WEB_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "web"))
 
