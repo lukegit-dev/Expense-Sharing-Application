@@ -9,7 +9,7 @@ USER_COLUMNS = """
     Department_ID, Title, Title_M, Type, User_Status
 """
 
-VALID_ROLES = {"standard", "admin"}
+VALID_ROLES = {"standard", "team_leader", "admin"}
 VALID_STATUSES = {"enabled", "disabled"}
 
 
