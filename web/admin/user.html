@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Details</title>
     <link rel="stylesheet" href="/web/admin/admin.css">
 </head>
@@ -19,8 +20,6 @@
         </nav>
     </header>
 
-    <hr>
-
     <main>
 
         <p>
@@ -29,54 +28,67 @@
             User Details
         </p>
 
-        <h2>John Smith</h2>
-        <p>User ID: 1</p>
+        <h2 id="userName">Loading User...</h2>
 
-        <section>
-            <h3>Personal Information</h3>
+        <p id="message" role="status"></p>
 
-            <p>Full Name: John Smith</p>
-            <p>Username: jsmith</p>
-            <p>Email: john@example.com</p>
-            <p>Address: Not provided</p>
-        </section>
+        <div id="userDetails" hidden>
 
-        <section>
-            <h3>Employment Information</h3>
+            <p>User ID: <span id="userId"></span></p>
 
-            <p>Department: IT</p>
-            <p>Job Title: IT Technician</p>
-            <p>Manager: Not assigned</p>
-        </section>
+            <section>
+                <h3>Personal Information</h3>
 
-        <section>
-            <h3>Account Information</h3>
+                <p>Full Name: <span id="fullName"></span></p>
 
-            <p>Account Type: Administrator</p>
-            <p>Account Status: Enabled</p>
+                <p>Username: <span id="username"></span></p>
 
-            <a href="user-edit.html?user_id=1" class="action-link">
-                Edit Account
-            </a>
-            <button type="button">Reset Password</button>
-            <button type="button">Disable Account</button>
-        </section>
+                <p>Email: <span id="email"></span></p>
 
-        <hr>
+                <p>Address: <span id="address"></span></p>
+            </section>
 
-        <section>
-            <h3>Account Removal</h3>
+            <section>
+                <h3>Employment Information</h3>
 
-            <p>Permanently remove this user from the organisation.</p>
+                <p>Department: <span id="department"></span></p>
 
-            <button type="button">Delete Account</button>
-        </section>
+                <p>Job Title: <span id="jobTitle"></span></p>
+            </section>
+
+            <section>
+                <h3>Account Information</h3>
+
+                <p>Account Type: <span id="accountType"></span></p>
+
+                <p>Account Status: <span id="accountStatus"></span></p>
+
+                <a id="editLink" class="action-link">
+                    Edit Account
+                </a>
+
+                <button type="button">Reset Password</button>
+
+                <button type="button">Disable Account</button>
+            </section>
+
+            <section>
+                <h3>Account Removal</h3>
+
+                <p>Permanently remove this user from the organisation.</p>
+
+                <button type="button">Delete Account</button>
+            </section>
+
+        </div>
 
         <p>
             <a href="users.html">Back to User Management</a>
         </p>
 
     </main>
+
+    <script src="/web/admin/user.js"></script>
 
 </body>
 </html>
