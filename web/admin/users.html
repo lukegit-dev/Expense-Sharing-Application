@@ -31,8 +31,98 @@
         <p>View and manage user accounts.</p>
 
         <button type="button">Create User</button>
+        <p>
+            <label>Search Users:</label>
+            <input type="text" placeholder="Name or username">
+        </p>
 
+        <p>
+            <label>Department:</label>
+
+            <select>
+                <option>All Departments</option>
+                <option>IT</option>
+                <option>Finance</option>
+                <option>Sales</option>
+            </select>
+
+            <label>Status:</label>
+
+            <select>
+                <option>All Accounts</option>
+                <option>Enabled</option>
+                <option>Disabled</option>
+            </select>
+
+            <button type="button">Filter</button>
+        </p>
         <h3>Existing Users</h3>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Controls</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>John Smith</td>
+                    <td>jsmith</td>
+                    <td>john@example.com</td>
+                    <td>IT</td>
+                    <td>Administrator</td>
+                    <td>Enabled</td>
+                    <td>
+                        <button>Open</button>
+                        <button>Edit</button>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>2</td>
+                    <td>Sarah Jones</td>
+                    <td>sjones</td>
+                    <td>sarah@example.com</td>
+                    <td>Finance</td>
+                    <td>Team Leader</td>
+                    <td>Enabled</td>
+                    <td>
+                        <button>Open</button>
+                        <button>Edit</button>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>3</td>
+                    <td>David Brown</td>
+                    <td>dbrown</td>
+                    <td>david@example.com</td>
+                    <td>Finance</td>
+                    <td>Standard User</td>
+                    <td>Disabled</td>
+                    <td>
+                        <button>Open</button>
+                        <button>Edit</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>Showing 3 users</p>
+
+        <button type="button">Previous</button>
+        <button type="button">Next</button>
+        
+        
+
     </main>
 
 </body>
