@@ -13,15 +13,50 @@ VALID_ROLES = {"standard", "team_leader", "admin"}
 VALID_STATUSES = {"enabled", "disabled"}
 
 
-def list_users():
+def management_actor(conn, actor_id):
+    actor = conn.execute(
+        "SELECT ID, Type, User_Status, Department_ID FROM Users WHERE ID = ?",
+        (actor_id,)
+    ).fetchone()
+
+    if not actor or actor["User_Status"] != "enabled":
+        raise PermissionError("Account unavailable")
+
+    if actor["Type"] == "admin":
+        return actor
+
+    if actor["Type"] == "team_leader" and actor["Department_ID"] is not None:
+        return actor
+
+    raise PermissionError("User management access required")
+
+
+def check_department(actor, target):
+    if actor["Type"] == "admin":
+        return
+
+    if target["Department_ID"] != actor["Department_ID"]:
+        raise PermissionError("User is outside your department")
+
+
+def list_users(actor_id=None):
     """Return all users without password hashes."""
 
     conn = get_connection()
 
     try:
-        rows = conn.execute(
-            f"SELECT {USER_COLUMNS} FROM Users ORDER BY Name"
-        ).fetchall()
+        conn.execute("BEGIN")
+        actor = management_actor(conn, actor_id) if actor_id is not None else None
+
+        if actor and actor["Type"] == "team_leader":
+            rows = conn.execute(
+                f"SELECT {USER_COLUMNS} FROM Users WHERE Department_ID = ? ORDER BY Name",
+                (actor["Department_ID"],)
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                f"SELECT {USER_COLUMNS} FROM Users ORDER BY Name"
+            ).fetchall()
 
         return [dict(row) for row in rows]
 
@@ -29,16 +64,21 @@ def list_users():
         conn.close()
 
 
-def find_user(user_id):
+def find_user(user_id, actor_id=None):
     """Find a user by their unique ID."""
 
     conn = get_connection()
 
     try:
+        conn.execute("BEGIN")
+        actor = management_actor(conn, actor_id) if actor_id is not None else None
         row = conn.execute(
             f"SELECT {USER_COLUMNS} FROM Users WHERE ID = ?",
             (user_id,)
         ).fetchone()
+
+        if row and actor:
+            check_department(actor, row)
 
         return dict(row) if row else None
 
@@ -66,7 +106,7 @@ def validate_details(data):
         raise ValueError("Invalid account status")
 
 
-def add_user(data):
+def add_user(data, actor_id=None):
     """Create a new user account."""
 
     validate_details(data)
@@ -79,6 +119,15 @@ def add_user(data):
     conn = get_connection()
 
     try:
+        conn.execute("BEGIN IMMEDIATE")
+        if actor_id is not None:
+            actor = management_actor(conn, actor_id)
+            if actor["Type"] == "team_leader":
+                if data.get("type", "standard") != "standard":
+                    raise PermissionError("Team leaders can only create standard accounts")
+                if str(data.get("department_id")) != str(actor["Department_ID"]):
+                    raise PermissionError("You can only create users in your own department")
+
         cursor = conn.execute(
             """
             INSERT INTO Users (
@@ -142,13 +191,22 @@ def update_user(user_id, data, actor_id=None):
     try:
         conn.execute("BEGIN IMMEDIATE")
 
+        actor = management_actor(conn, actor_id) if actor_id is not None else None
+
         existing = conn.execute(
-            "SELECT Type, User_Status FROM Users WHERE ID = ?",
+            "SELECT Type, User_Status, Department_ID FROM Users WHERE ID = ?",
             (user_id,)
         ).fetchone()
 
         if not existing:
             return False
+
+        if actor and actor["Type"] == "team_leader":
+            check_department(actor, existing)
+            if existing["Type"] != "standard" or role != "standard":
+                raise PermissionError("Team leaders can only edit standard accounts")
+            if str(data.get("department_id")) != str(actor["Department_ID"]):
+                raise PermissionError("Team leaders cannot transfer users between departments")
 
         if (
             existing["Type"] == "admin"
@@ -229,6 +287,11 @@ def remove_user(user_id, actor_id=None):
 
     try:
         conn.execute("BEGIN IMMEDIATE")
+
+        if actor_id is not None:
+            actor = management_actor(conn, actor_id)
+            if actor["Type"] != "admin":
+                raise PermissionError("Only administrators can delete accounts")
 
         user = conn.execute(
             "SELECT Type, User_Status FROM Users WHERE ID = ?",

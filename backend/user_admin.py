@@ -14,8 +14,8 @@ from backend.database.users import (
 )
 
 
-def authenticate_admin(params):
-    """Validate the session and administrator permissions."""
+def authenticate_manager(params):
+    """Validate the session and user management permissions."""
 
     session_id = params.get("session_id")
 
@@ -38,9 +38,14 @@ def authenticate_admin(params):
             {"message": "Account unavailable"}, 403
         )
 
-    if user["Type"] != "admin":
+    if user["Type"] not in ("admin", "team_leader"):
         return None, (
-            {"message": "Administrator access required"}, 403
+            {"message": "User management access required"}, 403
+        )
+
+    if user["Type"] == "team_leader" and user["Department_ID"] is None:
+        return None, (
+            {"message": "No department assigned"}, 403
         )
 
     extend_session(session_id)
@@ -52,7 +57,7 @@ def user_admin(res_type, params):
 
     params = params or {}
 
-    admin, error = authenticate_admin(params)
+    actor, error = authenticate_manager(params)
 
     if error:
         return error
@@ -75,11 +80,11 @@ def user_admin(res_type, params):
         if res_type == "list":
             return {
                 "status": "success",
-                "users": list_users()
+                "users": list_users(actor_id=actor["ID"])
             }
 
         if res_type == "create":
-            user_id = add_user(params)
+            user_id = add_user(params, actor_id=actor["ID"])
 
             return {
                 "status": "success",
@@ -93,7 +98,7 @@ def user_admin(res_type, params):
             raise ValueError("Invalid user ID")
 
         if res_type == "get":
-            user = find_user(user_id)
+            user = find_user(user_id, actor_id=actor["ID"])
 
             if not user:
                 return {"message": "User not found"}, 404
@@ -107,7 +112,7 @@ def user_admin(res_type, params):
             updated = update_user(
                 user_id,
                 params,
-                actor_id=admin["ID"]
+                actor_id=actor["ID"]
             )
 
             if not updated:
@@ -121,7 +126,7 @@ def user_admin(res_type, params):
         if res_type == "delete":
             deleted = remove_user(
                 user_id,
-                actor_id=admin["ID"]
+                actor_id=actor["ID"]
             )
 
             if not deleted:
@@ -131,6 +136,9 @@ def user_admin(res_type, params):
                 "status": "success",
                 "message": "User deleted"
             }
+
+    except PermissionError as error:
+        return {"status": "error", "message": str(error)}, 403
 
     except (ValueError, TypeError) as error:
         return {
