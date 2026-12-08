@@ -30,7 +30,7 @@
 
         <h2 id="pageTitle">Edit User</h2>
 
-        <p id="message">Loading user information...</p>
+        <p id="message" role="status">Loading user information...</p>
 
         <form id="editUser" method="post" hidden>
 
@@ -116,11 +116,13 @@
 
             </fieldset>
 
+            <p id="saveMessage" role="status"></p>
+
             <p>
                 <a href="users.html" class="action-link"
                    id="cancelLink">Cancel</a>
 
-                <button type="button" id="saveButton" disabled>
+                <button type="submit" id="saveButton">
                     Save Changes
                 </button>
             </p>
