@@ -1,6 +1,19 @@
+// Store users retrieved from the database
+
+let allUsers = [];
+let filteredUsers = [];
+
+let currentPage = 1;
+
+const usersPerPage = 10;
+
 const tableBody = document.getElementById("userTableBody");
-const userCount = document.getElementById("userCount");
 const message = document.getElementById("message");
+
+const search = document.getElementById("search");
+const roleFilter = document.getElementById("roleFilter");
+const statusFilter = document.getElementById("statusFilter");
+const departmentFilter = document.getElementById("departmentFilter");
 
 
 // Retrieve users from the backend
@@ -9,30 +22,39 @@ async function loadUsers() {
 
     try {
 
-        const response = await fetch(
-            "/backend/users/list",
-            { cache: "no-store", credentials: "same-origin" }
-        );
+        const response = await fetch("/backend/users/list", {
+            cache: "no-store"
+        });
+
+        if (response.status === 401) {
+
+            window.location.href = "/web/init/login.html";
+            return;
+
+        }
 
         const data = await response.json();
 
         if (!response.ok) {
-            message.textContent = data.message || "Unable to load users.";
-            userCount.textContent = "Users not loaded";
+
+            message.textContent = data.message
+                || "Unable to retrieve users.";
+
             return;
+
         }
 
-        if (!Array.isArray(data.users)) {
-            throw new Error("Invalid user list received");
-        }
+        allUsers = data.users;
 
-        displayUsers(data.users);
+        populateDepartments();
+
+        filterUsers();
+
+        message.textContent = "";
 
     } catch (error) {
 
-        message.textContent = "Error connecting to the backend.";
-
-        userCount.textContent = "Users not loaded";
+        message.textContent = "Unable to connect to the backend.";
 
         console.error(error);
 
@@ -41,90 +63,325 @@ async function loadUsers() {
 }
 
 
-// Display the users in the table
+// Populate the department filter
 
-function displayUsers(users) {
+function populateDepartments() {
+
+    const departments = [];
+
+    for (const user of allUsers) {
+
+        const department = user.Department_ID;
+
+        if (
+            department !== null &&
+            department !== undefined &&
+            department !== "" &&
+            !departments.includes(department)
+        ) {
+
+            departments.push(department);
+
+        }
+
+    }
+
+    departments.sort((a, b) => Number(a) - Number(b));
+
+    for (const department of departments) {
+
+        const option = document.createElement("option");
+
+        option.value = department;
+
+        option.textContent = "Department " + department;
+
+        departmentFilter.appendChild(option);
+
+    }
+
+}
+
+
+// Apply search and filters
+
+function filterUsers() {
+
+    const searchTerm = search.value.trim().toLowerCase();
+
+    const selectedRole = roleFilter.value;
+
+    const selectedStatus = statusFilter.value;
+
+    const selectedDepartment = departmentFilter.value;
+
+    filteredUsers = allUsers.filter(function(user) {
+
+        const matchesSearch =
+
+            String(user.ID).includes(searchTerm) ||
+
+            String(user.Name || "")
+                .toLowerCase().includes(searchTerm) ||
+
+            String(user.Username || "")
+                .toLowerCase().includes(searchTerm) ||
+
+            String(user.Email || "")
+                .toLowerCase().includes(searchTerm);
+
+        const matchesRole =
+
+            selectedRole === "" ||
+            user.Type === selectedRole;
+
+        const matchesStatus =
+
+            selectedStatus === "" ||
+            user.User_Status === selectedStatus;
+
+        let matchesDepartment;
+
+        if (selectedDepartment === "") {
+
+            matchesDepartment = true;
+
+        } else if (selectedDepartment === "unassigned") {
+
+            matchesDepartment =
+                user.Department_ID === null ||
+                user.Department_ID === undefined ||
+                user.Department_ID === "";
+
+        } else {
+
+            matchesDepartment =
+                String(user.Department_ID) === selectedDepartment;
+
+        }
+
+        return matchesSearch &&
+               matchesRole &&
+               matchesStatus &&
+               matchesDepartment;
+
+    });
+
+    currentPage = 1;
+
+    displayUsers();
+
+}
+
+
+// Create a table cell
+
+function createCell(value) {
+
+    const cell = document.createElement("td");
+
+    cell.textContent = value ?? "Not provided";
+
+    return cell;
+
+}
+
+
+// Display the selected page of users
+
+function displayUsers() {
 
     tableBody.innerHTML = "";
 
-    users.forEach(function(user) {
+    const startIndex = (currentPage - 1) * usersPerPage;
+
+    const endIndex = startIndex + usersPerPage;
+
+    const pageUsers = filteredUsers.slice(startIndex, endIndex);
+
+    for (const user of pageUsers) {
 
         const row = document.createElement("tr");
 
-        addCell(row, user.ID);
-        addCell(row, user.Name);
-        addCell(row, user.Username);
-        addCell(row, user.Email);
-        addCell(row, user.Department_ID);
-        addCell(row, user.Type);
+        row.appendChild(createCell(user.ID));
 
+        row.appendChild(createCell(user.Name));
 
-        // Account status
+        row.appendChild(createCell(user.Username));
 
-        const statusCell = document.createElement("td");
-        const status = document.createElement("span");
+        row.appendChild(createCell(user.Email));
 
-        status.textContent = user.User_Status;
+        row.appendChild(
+            createCell(user.Department_ID ?? "Not assigned")
+        );
+
+        row.appendChild(createCell(user.Type));
+
+        const statusCell = createCell(user.User_Status);
 
         if (user.User_Status === "enabled") {
-            status.className = "status-enabled";
-        } else if (user.User_Status === "disabled") {
-            status.className = "status-disabled";
+
+            statusCell.className = "status-enabled";
+
+        } else {
+
+            statusCell.className = "status-disabled";
+
         }
 
-        statusCell.appendChild(status);
         row.appendChild(statusCell);
 
 
-        // Account controls
+        // Account management links
 
-        const controls = document.createElement("td");
+        const actions = document.createElement("td");
 
         const openLink = document.createElement("a");
 
         openLink.textContent = "Open";
+
         openLink.className = "action-link";
 
-        openLink.href = "user.html?user_id="
-            + encodeURIComponent(user.ID);
+        openLink.href =
+            "user.html?user_id=" + encodeURIComponent(user.ID);
 
         const editLink = document.createElement("a");
 
         editLink.textContent = "Edit";
+
         editLink.className = "action-link";
 
-        editLink.href = "user-edit.html?user_id="
-            + encodeURIComponent(user.ID);
+        editLink.href =
+            "user-edit.html?user_id=" + encodeURIComponent(user.ID);
 
-        controls.appendChild(openLink);
-        controls.appendChild(editLink);
+        actions.appendChild(openLink);
 
-        row.appendChild(controls);
+        actions.appendChild(document.createTextNode(" "));
+
+        actions.appendChild(editLink);
+
+        row.appendChild(actions);
 
         tableBody.appendChild(row);
 
+    }
+
+
+    // Display a message if no users match
+
+    if (filteredUsers.length === 0) {
+
+        const row = document.createElement("tr");
+
+        const cell = document.createElement("td");
+
+        cell.colSpan = 8;
+
+        cell.textContent = "No matching users found.";
+
+        row.appendChild(cell);
+
+        tableBody.appendChild(row);
+
+    }
+
+    document.getElementById("userCount").textContent =
+        filteredUsers.length + " of " + allUsers.length + " users";
+
+    updatePagination();
+
+}
+
+
+// Update pagination controls
+
+function updatePagination() {
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filteredUsers.length / usersPerPage)
+    );
+
+    document.getElementById("pageNumber").textContent =
+        "Page " + currentPage + " of " + totalPages;
+
+    document.getElementById("previousPage").disabled =
+        currentPage === 1;
+
+    document.getElementById("nextPage").disabled =
+        currentPage >= totalPages;
+
+    document.getElementById("pagination").hidden =
+        totalPages <= 1;
+
+}
+
+
+// Previous page
+
+document.getElementById("previousPage")
+    .addEventListener("click", function() {
+
+        if (currentPage > 1) {
+
+            currentPage--;
+
+            displayUsers();
+
+        }
+
     });
 
-    userCount.textContent = "Showing " + users.length + " users";
 
-    message.textContent = "";
+// Next page
 
-}
+document.getElementById("nextPage")
+    .addEventListener("click", function() {
+
+        const totalPages = Math.ceil(
+            filteredUsers.length / usersPerPage
+        );
+
+        if (currentPage < totalPages) {
+
+            currentPage++;
+
+            displayUsers();
+
+        }
+
+    });
 
 
-// Create an individual table cell
+// Apply filters when values change
 
-function addCell(row, value) {
+search.addEventListener("input", filterUsers);
 
-    const cell = document.createElement("td");
+roleFilter.addEventListener("change", filterUsers);
 
-    cell.textContent = value ?? "Not assigned";
+statusFilter.addEventListener("change", filterUsers);
 
-    row.appendChild(cell);
-
-}
+departmentFilter.addEventListener("change", filterUsers);
 
 
-// Load the users when the page opens
+// Reset all filters
+
+document.getElementById("resetFilters")
+    .addEventListener("click", function() {
+
+        search.value = "";
+
+        roleFilter.value = "";
+
+        statusFilter.value = "";
+
+        departmentFilter.value = "";
+
+        filterUsers();
+
+    });
+
+
+// Load users when the page opens
 
 loadUsers();
