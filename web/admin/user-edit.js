@@ -28,13 +28,24 @@ async function loadUser() {
             { cache: "no-store" }
         );
 
+        // Redirect if the current session is no longer valid
+
+        if (response.status === 401) {
+
+            window.location.href = "/web/init/login.html";
+            return;
+
+        }
+
         const data = await response.json();
 
         if (!response.ok) {
+
             message.textContent = data.message
                 || "Unable to retrieve user.";
 
             return;
+
         }
 
         originalUser = data.user;
@@ -166,6 +177,15 @@ form.addEventListener("submit", async function(event) {
             body: JSON.stringify(data)
 
         });
+
+        // Check whether the session has expired
+
+        if (response.status === 401) {
+
+            window.location.href = "/web/init/login.html";
+            return;
+
+        }
 
         const result = await response.json();
 
