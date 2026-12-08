@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create User</title>
+    <link rel="stylesheet" href="/web/admin/admin.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Expense Sharing Application</h1>
+
+        <nav>
+            <a href="../index.html">Home</a>
+            <a href="../budgets.html">Budgets</a>
+            <a href="../expenses.html">Expenses</a>
+            <a href="../admin.html">Administration</a>
+        </nav>
+    </header>
+
+    <hr>
+
+    <main>
+
+        <p>
+            <a href="../admin.html">Administration</a> /
+            <a href="users.html">User Management</a> /
+            Create User
+        </p>
+
+        <h2>Create User</h2>
+
+        <form id="createUser">
+
+            <fieldset>
+                <legend>Personal Information</legend>
+
+                <p>
+                    <label for="name">Full Name:</label>
+                    <input type="text" id="name" name="name" required>
+                </p>
+
+                <p>
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </p>
+
+                <p>
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required>
+                </p>
+
+                <p>
+                    <label for="address">Address:</label>
+                    <textarea id="address" name="address"></textarea>
+                </p>
+
+            </fieldset>
+
+            <fieldset>
+                <legend>Employment Information</legend>
+
+                <p>
+                    <label for="department">Department:</label>
+
+                    <select id="department" name="department_id">
+                        <option value="">Select Department</option>
+                        <option value="1">IT</option>
+                        <option value="2">Finance</option>
+                        <option value="3">Sales</option>
+                    </select>
+                </p>
+
+                <p>
+                    <label for="title">Job Title:</label>
+                    <input type="text" id="title" name="title">
+                </p>
+
+            </fieldset>
+
+            <fieldset>
+                <legend>Account Information</legend>
+
+                <p>
+                    <label for="role">Account Type:</label>
+
+                    <select id="role" name="type">
+                        <option value="standard">Standard User</option>
+                        <option value="team_leader">Team Leader</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </p>
+
+                <p>
+                    <label for="password">Password:</label>
+                    <input type="password" id="password"
+                           name="password" minlength="8" required>
+                </p>
+
+                <p>
+                    <label for="status">Account Status:</label>
+
+                    <select id="status" name="user_status">
+                        <option value="enabled">Enabled</option>
+                        <option value="disabled">Disabled</option>
+                    </select>
+                </p>
+
+            </fieldset>
+
+            <p>
+                <a href="users.html">Cancel</a>
+                <button type="button">Create User</button>
+            </p>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

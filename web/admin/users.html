@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>User Management</title>
+    <link rel="stylesheet" href="/web/admin/admin.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Expense Sharing Application</h1>
+
+        <nav>
+            <a href="../index.html">Home</a>
+            <a href="../budgets.html">Budgets</a>
+            <a href="../expenses.html">Expenses</a>
+            <a href="../admin.html">Administration</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <p>
+            <a href="../admin.html">Administration</a>
+            / User Management
+        </p>
+
+        <div class="page-heading">
+            <div>
+                <h2>User Management</h2>
+                <p>View and manage user accounts.</p>
+            </div>
+
+            <a href="user-create.html" class="primary-link">
+                + Create User
+            </a>
+        </div>
+
+        <div class="filter-bar">
+
+            <div>
+                <label for="userSearch">Search Users</label>
+                <input type="search" id="userSearch"
+                       placeholder="Name or username">
+            </div>
+
+            <div>
+                <label for="departmentFilter">Department</label>
+
+                <select id="departmentFilter">
+                    <option value="">All Departments</option>
+                    <option value="1">IT</option>
+                    <option value="2">Finance</option>
+                    <option value="3">Sales</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="statusFilter">Status</label>
+
+                <select id="statusFilter">
+                    <option value="">All Accounts</option>
+                    <option value="enabled">Enabled</option>
+                    <option value="disabled">Disabled</option>
+                </select>
+            </div>
+
+            <button type="button" id="filterButton">Filter</button>
+
+        </div>
+
+        <h3>Existing Users</h3>
+
+        <p id="message" role="status"></p>
+
+        <table id="userTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Controls</th>
+                </tr>
+            </thead>
+
+            <tbody id="userTableBody">
+
+            </tbody>
+        </table>
+
+        <p id="userCount">Loading users...</p>
+
+        <button type="button">Previous</button>
+        <button type="button">Next</button>
+
+    </main>
+
+    <script src="/web/admin/admin.js"></script>
+
+</body>
+</html>

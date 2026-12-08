@@ -81,28 +81,6 @@ def init_db():
 
         conn.execute("INSERT OR IGNORE INTO Departments (ID, Name) VALUES (1, 'Engineering')")
 
-        conn.execute(
-            """
-            INSERT OR IGNORE INTO Users (
-                Name, Username, Email, Address, password_hash, 
-                Department_ID, Title, Title_M, Type, User_Status
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                "Test Admin",
-                "admin",
-                "admin@example.com",
-                "123 Test Street",
-                "password123",
-                1,
-                "Manager",
-                "Mgr",
-                "admin",
-                "enabled",
-            ),
-        )
-
         conn.commit()
         conn.close()
         print("Plain-text test user inserted.")
@@ -152,7 +130,7 @@ def create_user(name, email=None, password_plaintext=None, address=None,
     conn = get_connection()
     try:
         cur = conn.execute(
-            """INSERT INTO Users
+            """INSERT OR IGNORE INTO Users
                (Name, Username, Email, Address, password_hash, Department_ID, Title, Title_M, Type, User_Status)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (name, username or name, email, address, generate_password_hash(password_plaintext), department_id, title, title_m, user_type, user_status),
@@ -161,6 +139,8 @@ def create_user(name, email=None, password_plaintext=None, address=None,
         return cur.lastrowid
     finally:
         conn.close()
+
+
 
 
 def set_user_status(user_id, status):
@@ -288,7 +268,7 @@ def validate_user(identifier, password):
     
     stored = user.get("password_hash")
     
-    if stored is None or check_password_hash(stored, password or ""):
+    if stored is None or not check_password_hash(stored, password or ""):
         return None
 
     if (user.get("User_Status") or "enabled").lower() != "enabled":
@@ -373,3 +353,16 @@ def delete_session(session_id):
 
 
 init_db()
+
+create_user(
+    name="Test Admin",
+    username="admin",
+    email="admin@example.com",
+    password_plaintext="password123",
+    address="123 Test Street",
+    department_id=1,
+    title="Manager",
+    title_m="Mr",
+    user_type="admin",
+    user_status="enabled",
+)
