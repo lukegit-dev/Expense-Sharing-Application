@@ -59,25 +59,44 @@
             <section>
                 <h3>Account Information</h3>
 
-                <p>Account Type: <span id="accountType"></span></p>
+                <p>
+                    Account Type:
+                    <span id="accountType"></span>
+                </p>
 
-                <p>Account Status: <span id="accountStatus"></span></p>
+                <p>
+                    Account Status:
+                    <span id="accountStatus"></span>
+                </p>
 
                 <a id="editLink" class="action-link">
                     Edit Account
                 </a>
 
-                <button type="button">Reset Password</button>
+                <a id="resetLink" class="action-link">
+                    Reset Password
+                </a>
 
-                <button type="button">Disable Account</button>
+                <button type="button" id="statusButton">
+                    Disable Account
+                </button>
             </section>
 
             <section>
                 <h3>Account Removal</h3>
 
-                <p>Permanently remove this user from the organisation.</p>
+                <p>
+                    Permanently remove this user from the organisation.
+                </p>
 
-                <button type="button">Delete Account</button>
+                <p>
+                    Accounts linked to existing records should be
+                    disabled instead.
+                </p>
+
+                <button type="button" id="deleteButton">
+                    Delete Account
+                </button>
             </section>
 
         </div>
