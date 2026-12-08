@@ -217,17 +217,26 @@ function displayUsers() {
 
         row.appendChild(createCell(user.Type));
 
-        const statusCell = createCell(user.User_Status);
+
+        // Create the account status badge
+
+        const statusCell = document.createElement("td");
+
+        const statusBadge = document.createElement("span");
+
+        statusBadge.textContent = user.User_Status;
 
         if (user.User_Status === "enabled") {
 
-            statusCell.className = "status-enabled";
+            statusBadge.className = "status-enabled";
 
         } else {
 
-            statusCell.className = "status-disabled";
+            statusBadge.className = "status-disabled";
 
         }
+
+        statusCell.appendChild(statusBadge);
 
         row.appendChild(statusCell);
 
