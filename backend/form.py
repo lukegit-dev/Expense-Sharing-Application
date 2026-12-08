@@ -3,6 +3,8 @@ from flask import request
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
+from backend.database.database import get_session
+
 
 def form(res_type, params):
 
@@ -14,6 +16,20 @@ def form(res_type, params):
 
     params = params or {}
 
+    # Check user authentication
+    session_id = params.get("session_id")
+
+    record = get_session(session_id) if session_id else None
+
+    if not record:
+        return {
+            "status": "error",
+            "message": "Authentication required"
+        }, 401
+
+    user_id = record["user_id"]
+
+    # Retrieve submitted information
     title = params.get("title")
     amount = params.get("amount")
     category = params.get("category")
