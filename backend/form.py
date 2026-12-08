@@ -3,7 +3,7 @@ from flask import request
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from backend.database.database import get_session
+from backend.database.database import get_session, create_expense
 
 
 def form(res_type, params):
@@ -101,7 +101,18 @@ def form(res_type, params):
             "message": "Invalid expense description"
         }, 400
 
+    # Save expense to database
+    expense_id = create_expense(
+        user_create_id=user_id,
+        classification=category,
+        title=title.strip(),
+        amount=amount,
+        expense_date=expense_date.isoformat(),
+        description=description.strip()
+    )
+
     return {
         "status": "success",
-        "message": "Expense details validated successfully"
-    }, 200
+        "message": "Expense submitted successfully",
+        "expense_id": expense_id
+    }, 201

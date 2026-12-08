@@ -56,6 +56,10 @@ def init_db():
                 Classification TEXT,
                 Transaction_Type TEXT,
                 Type TEXT,
+                Title TEXT,
+                Amount NUMERIC,
+                Expense_Date TEXT,
+                Description TEXT,
                 FOREIGN KEY (user_create_ID) REFERENCES Users (ID),
                 FOREIGN KEY (Budget_Assigned_ID) REFERENCES Budgets_table (ID)
             );
@@ -206,20 +210,40 @@ def get_budget(budget_id):
 
 # ---------- Expense helpers ----------
 
-def create_expense(user_create_id, budget_assigned_id=None, classification=None,
-                   transaction_type=None, expense_type=None):
+
+
+def create_expense(user_create_id, budget_assigned_id=None,
+                   classification=None, transaction_type=None,
+                   expense_type=None, title=None, amount=None,
+                   expense_date=None, description=None):
+
     conn = get_connection()
     try:
         cur = conn.execute(
             """INSERT INTO Expenses
-               (user_create_ID, Budget_Assigned_ID, Classification, Transaction_Type, Type)
-               VALUES (?, ?, ?, ?, ?)""",
-            (user_create_id, budget_assigned_id, classification, transaction_type, expense_type),
+               (user_create_ID, Budget_Assigned_ID, Classification,
+                Transaction_Type, Type, Title, Amount,
+                Expense_Date, Description)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                user_create_id,
+                budget_assigned_id,
+                classification,
+                transaction_type,
+                expense_type,
+                title,
+                str(amount) if amount is not None else None,
+                expense_date,
+                description
+            ),
         )
+
         conn.commit()
         return cur.lastrowid
+
     finally:
         conn.close()
+
 
 
 def get_expenses_by_user(user_id):
