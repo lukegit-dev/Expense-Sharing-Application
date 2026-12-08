@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create User</title>
     <link rel="stylesheet" href="/web/admin/admin.css">
 </head>
@@ -19,8 +20,6 @@
         </nav>
     </header>
 
-    <hr>
-
     <main>
 
         <p>
@@ -31,7 +30,9 @@
 
         <h2>Create User</h2>
 
-        <form id="createUser">
+        <p>Enter the information for the new user account.</p>
+
+        <form id="createUser" method="post">
 
             <fieldset>
                 <legend>Personal Information</legend>
@@ -87,15 +88,19 @@
 
                     <select id="role" name="type">
                         <option value="standard">Standard User</option>
-                        <option value="team_leader">Team Leader</option>
+                        <option value="team_leader" disabled>
+                            Team Leader
+                        </option>
                         <option value="admin">Administrator</option>
                     </select>
                 </p>
 
                 <p>
                     <label for="password">Password:</label>
+
                     <input type="password" id="password"
-                           name="password" minlength="8" required>
+                           name="password" minlength="8"
+                           autocomplete="new-password" required>
                 </p>
 
                 <p>
@@ -109,14 +114,21 @@
 
             </fieldset>
 
+            <p id="message" role="status"></p>
+
             <p>
-                <a href="users.html">Cancel</a>
-                <button type="button">Create User</button>
+                <a href="users.html" class="action-link">Cancel</a>
+
+                <button type="submit" id="createButton">
+                    Create User
+                </button>
             </p>
 
         </form>
 
     </main>
+
+    <script src="/web/admin/user-create.js"></script>
 
 </body>
 </html>
