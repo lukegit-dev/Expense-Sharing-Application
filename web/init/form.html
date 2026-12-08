@@ -13,7 +13,8 @@
     <form action="/backend/form/submit" method="POST">
 
         <label for="title">Expense Title:</label>
-        <input type="text" id="title" name="title" required>
+        <input type="text" id="title" name="title"
+               maxlength="100" required>
 
         <br><br>
 
@@ -43,7 +44,8 @@
         <br><br>
 
         <label for="description">Description:</label>
-        <textarea id="description" name="description"></textarea>
+        <textarea id="description" name="description"
+                  maxlength="500" rows="4" cols="30"></textarea>
 
         <br><br>
 
@@ -53,4 +55,3 @@
 
 </body>
 </html>
-
