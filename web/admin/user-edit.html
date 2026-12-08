@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit User</title>
     <link rel="stylesheet" href="/web/admin/admin.css">
 </head>
@@ -19,8 +20,6 @@
         </nav>
     </header>
 
-    <hr>
-
     <main>
 
         <p>
@@ -29,9 +28,13 @@
             Edit User
         </p>
 
-        <h2>Edit User</h2>
+        <h2 id="pageTitle">Edit User</h2>
 
-        <form id="EditUser">
+        <p id="message" role="status">Loading user information...</p>
+
+        <form id="editUser" method="post" hidden>
+
+            <input type="hidden" id="userId" name="user_id">
 
             <fieldset>
                 <legend>Personal Information</legend>
@@ -65,7 +68,7 @@
                     <label for="department">Department:</label>
 
                     <select id="department" name="department_id">
-                        <option value="">Select Department</option>
+                        <option value="">Not Assigned</option>
                         <option value="1">IT</option>
                         <option value="2">Finance</option>
                         <option value="3">Sales</option>
@@ -87,7 +90,9 @@
 
                     <select id="role" name="type">
                         <option value="standard">Standard User</option>
-                        <option value="team_leader">Team Leader</option>
+                        <option value="team_leader" disabled>
+                            Team Leader
+                        </option>
                         <option value="admin">Administrator</option>
                     </select>
                 </p>
@@ -96,10 +101,11 @@
                     <label for="password">New Password:</label>
 
                     <input type="password" id="password"
-                        name="password" minlength="8">
+                           name="password" minlength="8"
+                           autocomplete="new-password">
 
                     <small>Leave blank to keep existing password.</small>
-                </p>  
+                </p>
 
                 <p>
                     <label for="status">Account Status:</label>
@@ -113,13 +119,19 @@
             </fieldset>
 
             <p>
-                <a href="users.html">Cancel</a>
-                <button type="button">Edit User</button>
+                <a href="users.html" class="action-link"
+                   id="cancelLink">Cancel</a>
+
+                <button type="button" id="saveButton" disabled>
+                    Save Changes
+                </button>
             </p>
 
         </form>
 
     </main>
+
+    <script src="/web/admin/user-edit.js"></script>
 
 </body>
 </html>
