@@ -1,4 +1,4 @@
-// Retrieve selected user ID
+// Get the selected user ID from the URL
 
 const params = new URLSearchParams(window.location.search);
 const userID = params.get("user_id");
@@ -7,7 +7,7 @@ const form = document.getElementById("editUser");
 const message = document.getElementById("message");
 
 
-// Load existing user information
+// Retrieve the selected user's information
 
 async function loadUser() {
 
@@ -49,7 +49,7 @@ async function loadUser() {
 }
 
 
-// Populate the editing form
+// Populate the form with existing user information
 
 function populateForm(user) {
 
@@ -87,6 +87,6 @@ function populateForm(user) {
 }
 
 
-// Load user information
+// Load the user when the page opens
 
 loadUser();
