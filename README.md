@@ -56,6 +56,99 @@ The requirements for the Expense-Sharing Application have been identified while 
 
 - Coming soon
 
+### 1.1.3 Interaction Design
+
+During the first design stage, we produced a series of hand-drawn wireframes to establish how users would interact with the Expense Sharing Application.
+
+The designs use a consistent navigation bar, with the application name positioned on the left and navigation options on the right. Tables, forms and graphical summaries are used to present information in a structured format. During the early stages this design was left open with the rightmost navigation entries refered to as Nav 1 through 3. 
+
+These wireframes provided an initial reference for development and were subject to changes throughout the development process.
+
+#### 1.1.3.1 Login Page
+
+![Initial Login Design](docs/wireframes/03-login.png)
+
+The login page allows users to authenticate using their username or email address and password. This placeholder text was a later addition including the getting started section as well.
+
+That Getting Started section provides access to help documentation and contact information for the finance and IT departments. This is intended to support users who may require assistance familiarising themselves with the application.
+
+#### 1.1.3.2 Dashboard
+
+![Initial Dashboard Design](docs/wireframes/07-dashboard.png)
+
+The dashboard provides users with an overview of financial activity within the application.
+
+The first design includes a personalised welcome message,
+shortcuts for expense management, and a chart displaying expenditure by category.
+
+The information and navigation options available to users will depend on their assigned account permissions.
+
+Later the bar chart showing previous spending by month was added to fill the User Interface and provide useful information on hand. 
+#### 1.1.3.3 Expense Management
+
+![Initial Expense List Design](docs/wireframes/04-expense-list.png)
+
+The expense management page provides a central location for viewing and managing expense records.
+
+The design includes a search field and filters for budget, category, status and date range. Expenses are displayed in a table containing their identification number, date, description, budget, creator and status.
+
+Users can navigate to individual expense records or create new expenses using the relevant controls.
+
+#### 1.1.3.4 Creating an Expense
+
+![Initial New Expense Design](docs/wireframes/02-new-expense.png)
+
+The expense creation page allows users to enter the information required to record an expense.
+
+The proposed form includes department, category, amount, date and description fields, alongside an option to upload a receipt.
+
+A budget summary is positioned alongside the form to provide financial context, including the allocated budget, remaining balance and proportion of the budget spent.
+
+#### 1.1.3.5 Expense Details and Approval
+
+![Initial Expense Details Design](docs/wireframes/01-expense-details.png)
+
+The expense details page presents information relating to an individual expense, including its amount, date, category, associated budget and current status.
+
+The initial design also includes approval and rejection controls, highlighted in red on the wireframe to indicate that these controls are intended for authorised supervisors or finance staff only.
+
+This design supports the proposed hierarchical access structure of the application.
+
+#### 1.1.3.6 Budget Management
+
+![Initial Budget List Design](docs/wireframes/06-budget-list.png)
+
+The budget management page provides authorised users with an overview of departmental budgets.
+
+Budgets are organised into a table containing the budget identifier, department, allocated amount and controls for opening or editing individual budgets.
+
+A financial year selection allows users to navigate between different accounting periods.
+
+#### 1.1.3.7 Budget Details
+
+![Initial Budget Details Design](docs/wireframes/05-budget-details.png)
+
+The budget details page provides more detailed information about an individual departmental budget.
+
+The initial design includes the allocated amount, current expenditure, responsible individuals and a table of recent spending activity.
+
+Additional controls allow authorised users to review or edit budget information. The design also considers reporting functionality and navigation between
+financial years.
+
+#### 1.1.3.8 Design Considerations
+
+The initial interface designs were produced with the following considerations:
+
+- Consistent navigation across application pages.
+- Clear separation between information and controls.
+- Structured forms to simplify data entry.
+- Tabular layouts for financial and administrative records.
+- Search and filtering to improve access to information.
+- Role-based access to sensitive functionality.
+- Graphical summaries to support financial decision-making.
+- Clear text labels to reduce reliance on colour alone.
+
+
 ### 1.1.4 Core Behaviour
 
 - Coming soon
