@@ -133,4 +133,60 @@ function renderExpenses() {
 }
 
 
+function updatePagination() {
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filteredExpenses.length / expensesPerPage)
+    );
+
+    if (pageNumber) {
+        pageNumber.textContent = `Page ${currentPage} of ${totalPages}`;
+    }
+
+    if (previousPage) {
+        previousPage.disabled = currentPage <= 1;
+    }
+
+    if (nextPage) {
+        nextPage.disabled = currentPage >= totalPages;
+    }
+}
+
+
+if (search) {
+    search.addEventListener("input", filterExpenses);
+}
+
+if (resetFilters) {
+    resetFilters.addEventListener("click", () => {
+        if (search) search.value = "";
+
+        filterExpenses();
+        showMessage("");
+    });
+}
+
+if (previousPage) {
+    previousPage.addEventListener("click", () => {
+        if (currentPage > 1) {
+            currentPage--;
+            renderExpenses();
+        }
+    });
+}
+
+if (nextPage) {
+    nextPage.addEventListener("click", () => {
+        const totalPages = Math.ceil(
+            filteredExpenses.length / expensesPerPage
+        );
+
+        if (currentPage < totalPages) {
+            currentPage++;
+            renderExpenses();
+        }
+    });
+}
+
+
 loadExpenses();
