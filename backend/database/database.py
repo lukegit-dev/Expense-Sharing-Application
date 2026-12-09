@@ -1,3 +1,4 @@
+
 import os
 import sqlite3
 import uuid
@@ -55,7 +56,6 @@ def init_db():
                 Budget_Assigned_ID INTEGER,
                 Classification TEXT,
                 Transaction_Type TEXT,
-                Type TEXT,
                 Title TEXT,
                 Amount NUMERIC,
                 Expense_Date TEXT,
@@ -83,11 +83,23 @@ def init_db():
             """
         )
 
+        # Remove the old Expense Type column from existing databases
+        expense_columns = [
+            row["name"]
+            for row in conn.execute(
+                "PRAGMA table_info(Expenses)"
+            ).fetchall()
+        ]
+
+        if "Type" in expense_columns:
+            conn.execute("ALTER TABLE Expenses DROP COLUMN Type")
+
         conn.execute("INSERT OR IGNORE INTO Departments (ID, Name) VALUES (1, 'Engineering')")
 
         conn.commit()
-        conn.close()
-        print("Plain-text test user inserted.")
+    except Exception:
+        conn.rollback()
+        raise
     finally:
         conn.close()
 
@@ -143,8 +155,6 @@ def create_user(name, email=None, password_plaintext=None, address=None,
         return cur.lastrowid
     finally:
         conn.close()
-
-
 
 
 def set_user_status(user_id, status):
@@ -210,27 +220,24 @@ def get_budget(budget_id):
 
 # ---------- Expense helpers ----------
 
-
-
 def create_expense(user_create_id, budget_assigned_id=None,
                    classification=None, transaction_type=None,
-                   expense_type=None, title=None, amount=None,
-                   expense_date=None, description=None):
+                   title=None, amount=None, expense_date=None,
+                   description=None):
 
     conn = get_connection()
     try:
         cur = conn.execute(
             """INSERT INTO Expenses
                (user_create_ID, Budget_Assigned_ID, Classification,
-                Transaction_Type, Type, Title, Amount,
+                Transaction_Type, Title, Amount,
                 Expense_Date, Description)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 user_create_id,
                 budget_assigned_id,
                 classification,
                 transaction_type,
-                expense_type,
                 title,
                 str(amount) if amount is not None else None,
                 expense_date,
