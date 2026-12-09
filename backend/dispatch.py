@@ -2,7 +2,16 @@ from flask import session
 from backend.login import login as _login
 from backend.logout import logout as _logout
 from backend.user_admin import user_admin as _user_admin
-from backend.expenses import expense as _expense
+from backend.budget_admin import budget_admin as _budget
+
+
+def _expense(res_type, params):
+    # Resolve the expense handler only when requested.
+    from backend import expenses
+    handler = getattr(expenses, "expense", None)
+    if handler is None:
+        return {"message": "Expense handler is not implemented"}, 501
+    return handler(res_type, params)
 
 
 def handle(resource, res_type, params):
@@ -12,7 +21,8 @@ def handle(resource, res_type, params):
         "login": _login,
         "logout": _logout,
         "users": _user_admin,
-        "expenses": _expense
+        "expenses": _expense,
+        "budgets": _budget
     }
 
     handler = handlers.get(resource)
