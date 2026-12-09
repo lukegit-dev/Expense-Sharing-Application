@@ -2,6 +2,7 @@ from flask import session
 from backend.login import login as _login
 from backend.logout import logout as _logout
 from backend.user_admin import user_admin as _user_admin
+from backend.expenses import expense as _expense
 
 
 def handle(resource, res_type, params):
@@ -10,7 +11,8 @@ def handle(resource, res_type, params):
     handlers = {
         "login": _login,
         "logout": _logout,
-        "users": _user_admin
+        "users": _user_admin,
+        "expenses": _expense
     }
 
     handler = handlers.get(resource)
