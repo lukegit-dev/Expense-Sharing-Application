@@ -16,4 +16,83 @@
             <a href="admin.html">Administration</a>
         </nav>
     </header>
-<hr>
+</body>
+    <main>
+        <p>
+            <a href="admin.html">Administration</a> /
+            Expense Management
+        </p>
+
+        <h2>Expense Management</h2>
+
+        <p>
+            Manage and review expenses.
+        </p>
+
+        <div class="filter-toolbar">
+
+            <label for="search">Search:</label>
+            <input type="search" id="search">
+            <label for="statusFilter">Status:</label>
+
+            <select id="statusFilter">
+                <option value="">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+            </select>
+
+            <label for="departmentFilter">Department:</label>
+
+            <select id="departmentFilter">
+                <option value="">All Departments</option>
+            </select>
+
+            <button type="button" id="resetFilters">
+                Reset Filters
+            </button>
+
+        </div>
+
+        <p id="message" role="status">
+            Loading expenses...
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Expense ID</th>
+                    <th>Submitted By</th>
+                    <th>Department</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date Submitted</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="expenseTableBody"></tbody>
+
+        </table>
+
+        <p id="pagination" hidden>
+
+            <button type="button" id="previousPage">
+                Previous
+            </button>
+
+            <span id="pageNumber"></span>
+
+            <button type="button" id="nextPage">
+                Next
+            </button>
+
+        </p>
+
+    </main>
+
+    <script src="/web/expenses/expenses.js"></script>
+
+</body>
+</html>
