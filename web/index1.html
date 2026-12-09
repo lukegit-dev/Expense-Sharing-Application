@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+</head>
+<body>
+    <h1>Welcome Dashboard!</h1>
+
+    {% if role == "admin" %}
+        <a href="/web/admin.html">Administration</a>
+    {% elif role == "team_leader" %}
+        {% if has_department %}
+            <a href="/web/team-leader.html">Team Leader</a>
+        {% else %}
+            <p>No department assigned. Please contact an administrator.</p>
+        {% endif %}
+    {% endif %}
+
+    <form action="/backend/logout/logout" method="POST">
+        <button type="submit">Log Out</button>
+    </form>
+</body>
+</html>

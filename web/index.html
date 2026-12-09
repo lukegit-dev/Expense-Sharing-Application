@@ -2,24 +2,89 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
+    <title>Administration</title>
+    <link rel="stylesheet" href="admin/admin.css">
 </head>
-<body>
-    <h1>Welcome Dashboard!</h1>
 
+<body>
+
+    <header>
+        <h1>Expendix</h1>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="budgets.html">Budgets</a>
+            <a href="expenses.html">Expenses</a>
+            <a href="admin.html">Administration</a>
+            <form action="/backend/logout/logout" method="POST">
+                <button type="submit">Log Out</button>
+            </form>
+        </nav>
+    </header>
+
+    <hr>
+
+    <main>
     {% if role == "admin" %}
-        <a href="/web/admin.html">Administration</a>
+            <a href="/web/admin.html"><h2>Administration</h2></a>
+
+            <p>Manage users, departments and organisation settings.</p>
+
+                <section>
+                    <h3>User Management</h3>
+                    <p>View and manage existing user accounts.</p>
+                    <a href="admin/users.html" class="action-link">Open</a>
+                </section>
+
+                <section>
+                    <h3>Department Management</h3>
+                    <p>View and manage departments and team leaders.</p>
+                    <a href="admin/departments.html" class="action-link">Open</a>
+                </section>
+
+                <section>
+                    <h3>Budget Management</h3>
+                    <p>Manage departmental budgets.</p>
+                    <a href="budgets.html" class="action-link">Open</a>
+                </section>
+                <section>
+                    <h3>Roles and Permissions</h3>
+                    <p>Manage user access to the application.</p>
+                    <a href="admin/permissions.html" class="action-link">Open</a>
+                </section>
+
+                <section>
+                    <h3>Organisation Settings</h3>
+                    <p>Manage organisation-wide settings.</p>
+                    <a href="admin/settings.html" class="action-link">Open</a>
+                </section>
+
     {% elif role == "team_leader" %}
         {% if has_department %}
-            <a href="/web/team-leader.html">Team Leader</a>
+            <a href="/web/team-leader.html"></a><h2>Team Leader</h2></a>
+            <p>Manage user accounts within your assigned department.</p>
+            <section>
+                <h3>Budget Management</h3>
+                <p>Manage departmental budgets.</p>
+                <a href="budgets.html" class="action-link">Open</a>
+            </section>
+            <section>
+                <h3>User Management</h3>
+                <p>View your department's users and manage standard accounts.</p>
+                <a href="/web/admin/users.html" class="action-link">Open</a>
+            </section>
+
         {% else %}
             <p>No department assigned. Please contact an administrator.</p>
         {% endif %}
     {% endif %}
 
-    <form action="/backend/logout/logout" method="POST">
-        <button type="submit">Log Out</button>
-    </form>
+            <section>
+                <h3>Expense Management</h3>
+                <p>Review and generate submitted expenses.</p>
+                <a href="expenses.html" class="action-link">Open</a>
+            </section>
+    </main>
+
 </body>
 </html>
