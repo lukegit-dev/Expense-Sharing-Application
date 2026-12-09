@@ -6,7 +6,7 @@ PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-from flask import Flask, request, jsonify, send_from_directory, redirect, session
+from flask import Flask, request, jsonify, send_from_directory, redirect, session, render_template, make_response
 from backend.dispatch import handle as backend_handle
 from backend.database.database import get_session, get_user_by_id, extend_session
 
@@ -51,6 +51,9 @@ def web_file(filename):
         user = current_user()
         if not user:
             return redirect("/web/init/login.html")
+        if filename == "team-leader.html":
+            if user["Type"] != "team_leader" or user["Department_ID"] is None:
+                return "Team leader access required", 403
         if (filename == "admin.html" or filename.startswith("admin/")) and user["Type"] != "admin":
             management_pages = {
                 "admin/users.html", "admin/user.html",
@@ -58,7 +61,7 @@ def web_file(filename):
             }
             if user["Type"] == "team_leader" and user["Department_ID"] is not None:
                 if filename == "admin.html":
-                    return redirect("/web/admin/users.html")
+                    return redirect("/web/team-leader.html")
                 if filename not in management_pages:
                     return "Administrator access required", 403
             else:
@@ -68,9 +71,15 @@ def web_file(filename):
 
 @app.route("/web/index.html")
 def login_destination():
-    if not current_user():
+    user = current_user()
+    if not user:
         return redirect("/web/init/login.html")
-    return send_from_directory(WEB_DIR, "index.html")
+    response = make_response(render_template(
+        "index.html", role=user["Type"],
+        has_department=user["Department_ID"] is not None
+    ))
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.route("/backend/<resource>/<res_type>", methods=["GET", "POST"], strict_slashes=False)

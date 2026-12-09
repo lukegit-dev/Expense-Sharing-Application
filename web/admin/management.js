@@ -12,6 +12,12 @@ async function loadManagementContext() {
         throw new Error(data.message || "Unable to load management permissions.");
     }
     managementContext = data;
+    if (data.actor.Type === "team_leader") {
+        for (const link of document.querySelectorAll('a[href="../admin.html"]')) {
+            link.href = "/web/team-leader.html";
+            link.textContent = "Team Leader";
+        }
+    }
     return data;
 }
 
