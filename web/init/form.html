@@ -4,54 +4,97 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Expense Form</title>
+    <title>Submit Expense | Expendix</title>
 </head>
+
 <body>
 
-    <h1>Submit an Expense</h1>
+    <header>
+        <h1>Expendix</h1>
+    </header>
 
-    <form action="/backend/form/submit" method="POST">
+    <main>
+        <h2>Submit an Expense</h2>
 
-        <label for="title">Expense Title:</label>
-        <input type="text" id="title" name="title"
-               maxlength="100" required>
+        <p>Complete the form below to submit an expense request.</p>
 
-        <br><br>
+        <form action="/backend/form/submit" method="POST">
 
-        <label for="amount">Amount (£):</label>
-        <input type="number" id="amount" name="amount"
-               step="0.01" min="0.01" required>
+            <label for="title">Expense Title:</label>
+            <input
+                type="text"
+                id="title"
+                name="title"
+                maxlength="100"
+                required
+            >
 
-        <br><br>
+            <br><br>
 
-        <label for="category">Category:</label>
-        <select id="category" name="category" required>
-            <option value="">Select Category</option>
-            <option value="Travel">Travel</option>
-            <option value="Salary">Salary</option>
-            <option value="Food">Food</option>
-            <option value="Accommodation">Accommodation</option>
-            <option value="Office Supplies">Office Supplies</option>
-            <option value="Other">Other</option>
-        </select>
+            <label for="amount">Amount (£):</label>
+            <input
+                type="number"
+                id="amount"
+                name="amount"
+                min="0.01"
+                step="0.01"
+                required
+            >
 
-        <br><br>
+            <br><br>
 
-        <label for="expense_date">Expense Date:</label>
-        <input type="date" id="expense_date"
-               name="expense_date" required>
+            <label for="category">Expense Category:</label>
+            <select id="category" name="category" required>
+                <option value="">Select Category</option>
+                <option value="Travel">Travel</option>
+                <option value="Food">Food</option>
+                <option value="Salary">Salary</option>
+                <option value="Accommodation">Accommodation</option>
+                <option value="Office Supplies">Office Supplies</option>
+                <option value="Other">Other</option>
+            </select>
 
-        <br><br>
+            <br><br>
 
-        <label for="description">Description:</label>
-        <textarea id="description" name="description"
-                  maxlength="500" rows="4" cols="30"></textarea>
+            <label for="transaction_type">Transaction Type:</label>
+            <select
+                id="transaction_type"
+                name="transaction_type"
+                required
+            >
+                <option value="">Select Transaction Type</option>
+                <option value="Purchase">Purchase</option>
+                <option value="Reimbursement">Reimbursement</option>
+                <option value="Other">Other</option>
+            </select>
 
-        <br><br>
+            <br><br>
 
-        <button type="submit">Submit Expense</button>
+            <label for="expense_date">Expense Date:</label>
+            <input
+                type="date"
+                id="expense_date"
+                name="expense_date"
+                required
+            >
 
-    </form>
+            <br><br>
+
+            <label for="description">Description:</label>
+            <textarea
+                id="description"
+                name="description"
+                maxlength="500"
+                rows="4"
+                cols="30"
+            ></textarea>
+
+            <br><br>
+
+            <button type="submit">Submit Expense</button>
+
+        </form>
+    </main>
 
 </body>
 </html>
