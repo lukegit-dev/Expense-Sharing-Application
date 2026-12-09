@@ -1,46 +1,152 @@
+import sqlite3
 from backend.database.database import get_connection
 
 
-def migrate_budgets(conn):
-    # Extend the existing table without removing old budgets or expenses.
-    conn.execute("BEGIN IMMEDIATE")
-    columns = {row[1] for row in conn.execute("PRAGMA table_info(Budgets_table)")}
-    additions = {
-        "Name": "TEXT NOT NULL DEFAULT 'Budget'",
-        "Description": "TEXT NOT NULL DEFAULT ''",
-        "Department_ID": "INTEGER REFERENCES Departments(ID)",
-        "Status": "TEXT NOT NULL DEFAULT 'open'",
-        "Expense_Scope": "TEXT NOT NULL DEFAULT 'all'",
-        "Copied_From_ID": "INTEGER",
-        "Created_By": "INTEGER",
-        "Created_At": "TEXT"
-    }
-    for name, definition in additions.items():
-        if name not in columns:
-            conn.execute(f"ALTER TABLE Budgets_table ADD COLUMN {name} {definition}")
-    if "Department_ID" not in columns:
-        conn.execute("""UPDATE Budgets_table SET Department_ID =
-            (SELECT ID FROM Departments WHERE Name = Budgets_table.Department)
-            WHERE Department IS NOT NULL AND Department != ''""")
-        # Unknown legacy department names must not become organisation-wide access.
-        conn.execute("""UPDATE Budgets_table SET Status = 'closed'
-            WHERE Department_ID IS NULL AND COALESCE(Department, '') != ''""")
-    conn.execute("""CREATE TABLE IF NOT EXISTS Budget_Categories (
-        Budget_ID INTEGER NOT NULL REFERENCES Budgets_table(ID) ON DELETE CASCADE,
-        Category TEXT NOT NULL COLLATE NOCASE,
-        PRIMARY KEY (Budget_ID, Category))""")
-    # Older database snapshots predate these fields in database.py.
-    expense_columns = {row[1] for row in conn.execute("PRAGMA table_info(Expenses)")}
-    for name, definition in {"Title": "TEXT", "Amount": "NUMERIC", "Expense_Date": "TEXT", "Description": "TEXT"}.items():
-        if name not in expense_columns:
-            conn.execute(f"ALTER TABLE Expenses ADD COLUMN {name} {definition}")
-    conn.commit()
-
-
-if __name__ == "__main__":
+def list_budgets():
     conn = get_connection()
+
     try:
-        migrate_budgets(conn)
-        print("Budget database ready")
+        rows = conn.execute(
+            "SELECT * FROM Budgets ORDER BY Year DESC, Name"
+        ).fetchall()
+
+        return [dict(row) for row in rows]
+
+    finally:
+        conn.close()
+
+
+def find_budget(budget_id):
+    conn = get_connection()
+
+    try:
+        row = conn.execute(
+            "SELECT * FROM Budgets WHERE ID = ?",
+            (budget_id,)
+        ).fetchone()
+
+        return dict(row) if row else None
+
+    finally:
+        conn.close()
+
+
+def validate_details(data):
+    if not data.get("name", "").strip():
+        raise ValueError("Budget name is required")
+
+    if int(data["year"]) < 2000:
+        raise ValueError("Invalid financial year")
+
+    amount = float(data["amount"])
+
+    if not 0 < amount < float("inf"):
+        raise ValueError("Budget amount must be a positive finite number")
+
+    if data.get("status", "open") not in ("open", "closed"):
+        raise ValueError("Invalid budget status")
+
+
+def add_budget(data):
+    validate_details(data)
+
+    conn = get_connection()
+
+    try:
+        cursor = conn.execute(
+            """
+            INSERT INTO Budgets (
+                Name, Description, Department_ID,
+                Year, Amount, Classification, Status
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                data["name"].strip(),
+                data.get("description"),
+                data.get("department_id") or None,
+                int(data["year"]),
+                float(data["amount"]),
+                data.get("classification") or None,
+                data.get("status", "open")
+            )
+        )
+
+        conn.commit()
+
+        return cursor.lastrowid
+
+    finally:
+        conn.close()
+
+
+def update_budget(budget_id, data):
+    validate_details(data)
+
+    conn = get_connection()
+
+    try:
+        cursor = conn.execute(
+            """
+            UPDATE Budgets
+            SET Name = ?, Description = ?,
+                Department_ID = ?, Year = ?,
+                Amount = ?, Classification = ?,
+                Status = ?
+            WHERE ID = ?
+            """,
+            (
+                data["name"].strip(),
+                data.get("description"),
+                data.get("department_id") or None,
+                int(data["year"]),
+                float(data["amount"]),
+                data.get("classification") or None,
+                data.get("status", "open"),
+                budget_id
+            )
+        )
+
+        conn.commit()
+
+        return cursor.rowcount > 0
+
+    finally:
+        conn.close()
+
+
+def remove_budget(budget_id):
+    conn = get_connection()
+
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+
+        expenses = conn.execute(
+            """
+            SELECT COUNT(*) FROM Expenses
+            WHERE Budget_Assigned_ID = ?
+            """,
+            (budget_id,)
+        ).fetchone()[0]
+
+        if expenses > 0:
+            raise ValueError(
+                "Budget contains expenses. Close it instead."
+            )
+
+        cursor = conn.execute(
+            "DELETE FROM Budgets WHERE ID = ?",
+            (budget_id,)
+        )
+
+        conn.commit()
+
+        return cursor.rowcount > 0
+
+    except sqlite3.IntegrityError as error:
+        raise ValueError(
+            "Budget is linked to existing records"
+        ) from error
+
     finally:
         conn.close()
