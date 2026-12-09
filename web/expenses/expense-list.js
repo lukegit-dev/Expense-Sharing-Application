@@ -13,6 +13,17 @@ const nextPage = document.getElementById("nextPage");
 const pageNumber = document.getElementById("pageNumber");
 
 
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+
 function showMessage(text, type = "info") {
     if (!message) return;
 
@@ -44,6 +55,8 @@ async function loadExpenses() {
 
         allExpenses = Array.isArray(data.expenses) ? data.expenses : [];
 
+        filterExpenses();
+
         if (allExpenses.length === 0) {
             showMessage("No expenses have been submitted.");
         } else {
@@ -54,6 +67,69 @@ async function loadExpenses() {
         console.error("Error loading expenses:", error);
         showMessage(error.message || "An error occurred while loading expenses.", "error");
     }
+}
+
+
+function filterExpenses() {
+    const searchTerm = search ? search.value.toLowerCase().trim() : "";
+
+    filteredExpenses = allExpenses.filter(expense => {
+        const searchableText = [
+            expense.ID,
+            expense.user_create_ID,
+            expense.Classification,
+            expense.Transaction_Type,
+            expense.Title,
+            expense.Amount,
+            expense.Expense_Date,
+            expense.Description
+        ].join(" ").toLowerCase();
+
+        return searchableText.includes(searchTerm);
+    });
+
+    currentPage = 1;
+    renderExpenses();
+}
+
+
+function renderExpenses() {
+    if (!tableBody) return;
+
+    tableBody.innerHTML = "";
+
+    const startIndex = (currentPage - 1) * expensesPerPage;
+    const pageExpenses = filteredExpenses.slice(
+        startIndex,
+        startIndex + expensesPerPage
+    );
+
+    if (pageExpenses.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="8">No expenses found.</td>
+            </tr>
+        `;
+    } else {
+        pageExpenses.forEach(expense => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${escapeHTML(expense.ID)}</td>
+                <td>${escapeHTML(expense.user_create_ID)}</td>
+                <td>${escapeHTML(expense.Classification)}</td>
+                <td>${escapeHTML(expense.Transaction_Type)}</td>
+                <td>${escapeHTML(expense.Title)}</td>
+                <td>${escapeHTML(expense.Amount)}</td>
+                <td>${escapeHTML(expense.Expense_Date)}</td>
+                <td>${escapeHTML(expense.Description)}</td>
+            `;
+
+            tableBody.appendChild(row);
+        });
+    }
+
+    updatePagination();
 }
 
 
