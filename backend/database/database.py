@@ -83,7 +83,27 @@ def init_db():
             """
         )
 
-        # Remove the old Expense Type column from existing databases
+        # Add any missing columns to existing Expenses tables
+        expense_columns = [
+            row["name"]
+            for row in conn.execute(
+                "PRAGMA table_info(Expenses)"
+            ).fetchall()
+        ]
+
+        if "Title" not in expense_columns:
+            conn.execute("ALTER TABLE Expenses ADD COLUMN Title TEXT")
+
+        if "Amount" not in expense_columns:
+            conn.execute("ALTER TABLE Expenses ADD COLUMN Amount NUMERIC")
+
+        if "Expense_Date" not in expense_columns:
+            conn.execute("ALTER TABLE Expenses ADD COLUMN Expense_Date TEXT")
+
+        if "Description" not in expense_columns:
+            conn.execute("ALTER TABLE Expenses ADD COLUMN Description TEXT")
+
+        # Remove the old Expense Type column
         expense_columns = [
             row["name"]
             for row in conn.execute(
