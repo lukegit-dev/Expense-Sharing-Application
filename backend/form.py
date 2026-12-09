@@ -1,5 +1,5 @@
 
-from flask import request
+from flask import request, session
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
@@ -16,9 +16,8 @@ def form(res_type, params):
 
     params = params or {}
 
-    # Check user authentication
-    session_id = params.get("session_id")
-
+    # Authenticate using the Flask cookie session
+    session_id = session.get("session_id")
     record = get_session(session_id) if session_id else None
 
     if not record:
@@ -33,11 +32,12 @@ def form(res_type, params):
     title = params.get("title")
     amount = params.get("amount")
     category = params.get("category")
+    transaction_type = params.get("transaction_type")
     expense_date = params.get("expense_date")
     description = params.get("description", "")
 
     # Check required fields
-    if not all([title, amount, category, expense_date]):
+    if not all([title, amount, category, transaction_type, expense_date]):
         return {
             "status": "error",
             "message": "All required fields must be completed"
@@ -50,7 +50,9 @@ def form(res_type, params):
             "message": "Invalid expense title"
         }, 400
 
-    if len(title.strip()) > 100:
+    title = title.strip()
+
+    if len(title) > 100:
         return {
             "status": "error",
             "message": "Expense title is too long"
@@ -58,7 +60,7 @@ def form(res_type, params):
 
     # Validate amount
     try:
-        amount = Decimal(amount)
+        amount = Decimal(str(amount))
 
         if not amount.is_finite() or amount <= 0:
             raise ValueError
@@ -85,8 +87,24 @@ def form(res_type, params):
             "message": "Invalid expense category"
         }, 400
 
+    # Validate transaction type
+    if (
+        not isinstance(transaction_type, str)
+        or not transaction_type.strip()
+        or len(transaction_type.strip()) > 50
+    ):
+        return {
+            "status": "error",
+            "message": "Invalid transaction type"
+        }, 400
+
+    transaction_type = transaction_type.strip()
+
     # Validate date
     try:
+        if not isinstance(expense_date, str):
+            raise ValueError
+
         expense_date = date.fromisoformat(expense_date)
     except (ValueError, TypeError):
         return {
@@ -101,11 +119,15 @@ def form(res_type, params):
             "message": "Invalid expense description"
         }, 400
 
-    # Save expense to database
+    # Save expense
+    # Budget assignment is deliberately left unset for employees.
+    # Expense Type is not used.
     expense_id = create_expense(
         user_create_id=user_id,
+        budget_assigned_id=None,
         classification=category,
-        title=title.strip(),
+        transaction_type=transaction_type,
+        title=title,
         amount=amount,
         expense_date=expense_date.isoformat(),
         description=description.strip()
