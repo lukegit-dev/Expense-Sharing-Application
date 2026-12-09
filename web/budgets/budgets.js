@@ -1,162 +1,144 @@
 const tableBody = document.getElementById("budgetTableBody");
 const message = document.getElementById("message");
+const search = document.getElementById("search");
+const yearFilter = document.getElementById("yearFilter");
+const departmentFilter = document.getElementById("departmentFilter");
+const statusFilter = document.getElementById("statusFilter");
 
+let budgets = [];
 let departments = [];
-
-
-// Retrieve budgets and department information
 
 async function loadBudgets() {
 
     try {
+        const contextResponse = await fetch("/backend/budgets/context");
+        const response = await fetch("/backend/budgets/list");
 
-        const contextResponse = await fetch(
-            "/backend/budgets/context"
-        );
-
-        if (contextResponse.status === 401) {
-
+        if (contextResponse.status === 401 || response.status === 401) {
             window.location.href = "/web/init/login.html";
             return;
+        }
 
+        if (!contextResponse.ok || !response.ok) {
+            message.textContent = "Unable to retrieve budgets.";
+            return;
         }
 
         const context = await contextResponse.json();
-
-        if (!contextResponse.ok) {
-
-            message.textContent = context.message;
-            return;
-
-        }
-
-        departments = context.departments;
-
-        if (context.role === "admin") {
-
-            document.getElementById("createBudget").hidden = false;
-
-        }
-
-        const response = await fetch("/backend/budgets/list");
-
-        if (response.status === 401) {
-
-            window.location.href = "/web/init/login.html";
-            return;
-
-        }
-
         const data = await response.json();
 
-        if (!response.ok) {
+        departments = context.departments;
+        budgets = data.budgets;
 
-            message.textContent = data.message;
-            return;
+        budgets.sort((a, b) => b.ID - a.ID);
 
+        if (context.role === "admin") {
+            document.getElementById("createBudget").hidden = false;
         }
 
-        displayBudgets(data.budgets);
+        for (const department of departments) {
+            departmentFilter.add(new Option(department.Name, department.ID));
+        }
+
+        const years = [...new Set(budgets.map(budget => budget.Year))];
+
+        for (const year of years.sort((a, b) => b - a)) {
+            yearFilter.add(new Option(year + "/" + (Number(year) + 1), year));
+        }
+
+        displayBudgets();
 
     } catch (error) {
-
         message.textContent = "Unable to retrieve budgets.";
-
         console.error(error);
-
     }
-
 }
 
 
-// Retrieve a department name
-
-function departmentName(departmentID) {
-
-    if (departmentID === null) {
-
-        return "All Departments";
-
-    }
-
-    for (const department of departments) {
-
-        if (department.ID === departmentID) {
-
-            return department.Name;
-
-        }
-
-    }
-
-    return "Unknown Department";
-
-}
-
-
-// Create a table cell
-
-function createCell(value) {
-
-    const cell = document.createElement("td");
-
-    cell.textContent = value;
-
-    return cell;
-
-}
-
-
-// Display budgets
-
-function displayBudgets(budgets) {
+function displayBudgets() {
 
     tableBody.innerHTML = "";
 
-    if (budgets.length === 0) {
+    const term = search.value.toLowerCase().trim();
 
-        message.textContent = "No budgets available.";
-        return;
+    const results = budgets.filter(budget => {
 
-    }
-
-    for (const budget of budgets) {
-
-        const row = document.createElement("tr");
-
-        const year = Number(budget.Year);
-
-        const financialYear = year + "/" + (year + 1);
-
-        const amount = Number(budget.Amount).toLocaleString(
-            "en-GB",
-            {
-                style: "currency",
-                currency: "GBP"
-            }
+        const matchesSearch = (
+            String(budget.ID).includes(term) ||
+            budget.Name.toLowerCase().includes(term) ||
+            (budget.Description || "").toLowerCase().includes(term)
         );
 
-        row.appendChild(createCell(budget.ID));
+        const matchesYear = !yearFilter.value ||
+            String(budget.Year) === yearFilter.value;
 
-        row.appendChild(createCell(budget.Name));
+        const matchesStatus = !statusFilter.value ||
+            budget.Status === statusFilter.value;
 
-        row.appendChild(
-            createCell(departmentName(budget.Department_ID))
+        let department = budget.Department_ID;
+
+        if (department === null) {
+            department = "organisation";
+        }
+
+        const matchesDepartment = !departmentFilter.value ||
+            String(department) === departmentFilter.value;
+
+        return matchesSearch && matchesYear &&
+            matchesStatus && matchesDepartment;
+    });
+
+    for (const budget of results) {
+
+        const row = tableBody.insertRow();
+
+        const department = departments.find(
+            department => department.ID === budget.Department_ID
         );
 
-        row.appendChild(createCell(financialYear));
+        let name = "All Departments";
 
-        row.appendChild(createCell(amount));
+        if (budget.Department_ID !== null) {
+            name = department ? department.Name : "Unknown Department";
+        }
 
-        row.appendChild(createCell(budget.Status));
+        row.insertCell().textContent = budget.ID;
+        row.insertCell().textContent = budget.Name;
+        row.insertCell().textContent = name;
+        row.insertCell().textContent = budget.Year + "/" + (Number(budget.Year) + 1);
+        row.insertCell().textContent = "£" + Number(budget.Amount).toLocaleString(
+            "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        );
 
-        tableBody.appendChild(row);
+        const status = document.createElement("span");
 
+        status.textContent = budget.Status;
+        status.className = budget.Status === "open"
+            ? "status-enabled" : "status-disabled";
+
+        row.insertCell().appendChild(status);
     }
 
-    message.textContent = "";
+    document.getElementById("budgetCount").textContent =
+        results.length + " of " + budgets.length + " budgets";
 
+    message.textContent = results.length ? "" : "No matching budgets found.";
 }
 
+
+search.addEventListener("input", displayBudgets);
+yearFilter.addEventListener("change", displayBudgets);
+departmentFilter.addEventListener("change", displayBudgets);
+statusFilter.addEventListener("change", displayBudgets);
+
+document.getElementById("resetFilters").addEventListener("click", function() {
+
+    search.value = "";
+    yearFilter.value = "";
+    departmentFilter.value = "";
+    statusFilter.value = "";
+
+    displayBudgets();
+});
 
 loadBudgets();

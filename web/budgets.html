@@ -29,9 +29,46 @@
             <button type="button" disabled>Create Budget</button>
         </p>
 
+        <div class="filter-toolbar">
+
+            <label for="search">Search:</label>
+
+            <input type="search" id="search"
+                   placeholder="Search budgets...">
+
+            <label for="yearFilter">Financial Year:</label>
+
+            <select id="yearFilter">
+                <option value="">All Years</option>
+            </select>
+
+            <label for="departmentFilter">Department:</label>
+
+            <select id="departmentFilter">
+                <option value="">All Budgets</option>
+                <option value="organisation">All Departments</option>
+            </select>
+
+            <label for="statusFilter">Status:</label>
+
+            <select id="statusFilter">
+                <option value="">All Statuses</option>
+                <option value="open">Open</option>
+                <option value="closed">Closed</option>
+            </select>
+
+            <button type="button" id="resetFilters">
+                Reset Filters
+            </button>
+
+        </div>
+
         <p id="message">Loading budgets...</p>
 
+        <p id="budgetCount"></p>
+
         <table>
+
             <thead>
                 <tr>
                     <th>Budget ID</th>
@@ -44,6 +81,7 @@
             </thead>
 
             <tbody id="budgetTableBody"></tbody>
+
         </table>
 
     </main>
