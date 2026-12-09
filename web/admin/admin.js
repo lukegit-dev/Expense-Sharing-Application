@@ -22,6 +22,8 @@ async function loadUsers() {
 
     try {
 
+        await loadManagementContext();
+
         const response = await fetch("/backend/users/list", {
             cache: "no-store"
         });
@@ -66,40 +68,12 @@ async function loadUsers() {
 // Populate the department filter
 
 function populateDepartments() {
-
-    const departments = [];
-
-    for (const user of allUsers) {
-
-        const department = user.Department_ID;
-
-        if (
-            department !== null &&
-            department !== undefined &&
-            department !== "" &&
-            !departments.includes(department)
-        ) {
-
-            departments.push(department);
-
-        }
-
+    departmentFilter.replaceChildren();
+    departmentFilter.add(new Option("All Departments", ""));
+    if (isAdmin()) departmentFilter.add(new Option("Not Assigned", "unassigned"));
+    for (const department of managementContext.departments) {
+        departmentFilter.add(new Option(department.Name, department.ID));
     }
-
-    departments.sort((a, b) => Number(a) - Number(b));
-
-    for (const department of departments) {
-
-        const option = document.createElement("option");
-
-        option.value = department;
-
-        option.textContent = "Department " + department;
-
-        departmentFilter.appendChild(option);
-
-    }
-
 }
 
 
@@ -212,7 +186,7 @@ function displayUsers() {
         row.appendChild(createCell(user.Email));
 
         row.appendChild(
-            createCell(user.Department_ID ?? "Not assigned")
+            createCell(departmentName(user.Department_ID))
         );
 
         row.appendChild(createCell(user.Type));
@@ -267,7 +241,7 @@ function displayUsers() {
 
         actions.appendChild(document.createTextNode(" "));
 
-        actions.appendChild(editLink);
+        if (canEditUser(user)) actions.appendChild(editLink);
 
         row.appendChild(actions);
 

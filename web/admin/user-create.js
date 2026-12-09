@@ -8,6 +8,7 @@ const createButton = document.getElementById("createButton");
 form.addEventListener("submit", async function(event) {
 
     event.preventDefault();
+    if (!managementContext) return;
 
     message.textContent = "Creating user...";
 
@@ -58,6 +59,7 @@ form.addEventListener("submit", async function(event) {
             message.style.color = "green";
 
             form.reset();
+            configureAccountForm();
 
         } else {
 
@@ -83,3 +85,16 @@ form.addEventListener("submit", async function(event) {
     }
 
 });
+
+async function initialiseForm() {
+    try {
+        await loadManagementContext();
+        configureAccountForm();
+        form.hidden = false;
+        document.getElementById("contextMessage").textContent = "";
+    } catch (error) {
+        document.getElementById("contextMessage").textContent = error.message;
+    }
+}
+
+initialiseForm();

@@ -32,7 +32,8 @@
 
         <p>Enter the information for the new user account.</p>
 
-        <form id="createUser" method="post">
+        <p id="contextMessage" role="status">Loading permissions...</p>
+        <form id="createUser" method="post" hidden>
 
             <fieldset>
                 <legend>Personal Information</legend>
@@ -67,9 +68,6 @@
 
                     <select id="department" name="department_id">
                         <option value="">Select Department</option>
-                        <option value="1">IT</option>
-                        <option value="2">Finance</option>
-                        <option value="3">Sales</option>
                     </select>
                 </p>
 
@@ -88,7 +86,7 @@
 
                     <select id="role" name="type">
                         <option value="standard">Standard User</option>
-                        <option value="team_leader" disabled>
+                        <option value="team_leader">
                             Team Leader
                         </option>
                         <option value="admin">Administrator</option>
@@ -128,6 +126,7 @@
 
     </main>
 
+    <script src="/web/admin/management.js"></script>
     <script src="/web/admin/user-create.js"></script>
 
 </body>

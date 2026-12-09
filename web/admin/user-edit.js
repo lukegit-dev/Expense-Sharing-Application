@@ -22,6 +22,7 @@ async function loadUser() {
 
     try {
 
+        await loadManagementContext();
         const response = await fetch(
             "/backend/users/get?user_id="
             + encodeURIComponent(userID),
@@ -50,6 +51,12 @@ async function loadUser() {
 
         originalUser = data.user;
 
+        if (!canEditUser(originalUser)) {
+            form.hidden = true;
+            message.textContent = "You cannot edit this account.";
+            return;
+        }
+        configureAccountForm();
         populateForm(originalUser);
 
     } catch (error) {
@@ -102,6 +109,10 @@ function populateForm(user) {
     document.getElementById("role").value = user.Type;
 
     document.getElementById("status").value = user.User_Status;
+    if (user.ID === managementContext.actor.ID) {
+        document.getElementById("role").disabled = true;
+        document.getElementById("status").disabled = true;
+    }
 
     document.getElementById("pageTitle").textContent =
         "Edit User - " + user.Name;
@@ -123,6 +134,7 @@ function populateForm(user) {
 form.addEventListener("submit", async function(event) {
 
     event.preventDefault();
+    if (!originalUser || !managementContext || !canEditUser(originalUser)) return;
 
     const data = {
 

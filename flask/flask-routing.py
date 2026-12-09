@@ -52,7 +52,17 @@ def web_file(filename):
         if not user:
             return redirect("/web/init/login.html")
         if (filename == "admin.html" or filename.startswith("admin/")) and user["Type"] != "admin":
-            return "Administrator access required", 403
+            management_pages = {
+                "admin/users.html", "admin/user.html",
+                "admin/user-create.html", "admin/user-edit.html"
+            }
+            if user["Type"] == "team_leader" and user["Department_ID"] is not None:
+                if filename == "admin.html":
+                    return redirect("/web/admin/users.html")
+                if filename not in management_pages:
+                    return "Administrator access required", 403
+            else:
+                return "Administrator access required", 403
     return send_from_directory(WEB_DIR, filename)
 
 

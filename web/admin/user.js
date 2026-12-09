@@ -27,6 +27,7 @@ async function loadUser() {
 
     try {
 
+        await loadManagementContext();
         const response = await fetch(
             "/backend/users/get?user_id="
             + encodeURIComponent(userID),
@@ -84,7 +85,7 @@ function displayUser(user) {
         user.Address || "Not provided";
 
     document.getElementById("department").textContent =
-        user.Department_ID ?? "Not assigned";
+        departmentName(user.Department_ID);
 
     document.getElementById("jobTitle").textContent =
         user.Title || "Not provided";
@@ -123,6 +124,12 @@ function displayUser(user) {
         "user-edit.html?user_id=" + encodeURIComponent(user.ID)
         + "#password";
 
+    const editable = canEditUser(user);
+    const ownAccount = user.ID === managementContext.actor.ID;
+    document.getElementById("editLink").style.display = editable ? "" : "none";
+    document.getElementById("resetLink").style.display = editable ? "" : "none";
+    statusButton.style.display = editable && !ownAccount ? "" : "none";
+    document.getElementById("removalSection").style.display = isAdmin() && !ownAccount ? "" : "none";
     document.getElementById("userDetails").hidden = false;
 
     document.title = user.Name + " - User Details";

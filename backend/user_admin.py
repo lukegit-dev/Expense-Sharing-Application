@@ -2,7 +2,8 @@ from flask import request
 
 from backend.database.database import (
     get_session,
-    extend_session
+    extend_session,
+    get_connection
 )
 
 from backend.database.users import (
@@ -63,6 +64,7 @@ def user_admin(res_type, params):
         return error
 
     allowed_methods = {
+        "context": "GET",
         "list": "GET",
         "get": "GET",
         "create": "POST",
@@ -77,6 +79,26 @@ def user_admin(res_type, params):
         return {"message": "Method not allowed"}, 405
 
     try:
+        if res_type == "context":
+            conn = get_connection()
+            try:
+                if actor["Type"] == "admin":
+                    rows = conn.execute(
+                        "SELECT ID, Name FROM Departments ORDER BY Name"
+                    ).fetchall()
+                else:
+                    rows = conn.execute(
+                        "SELECT ID, Name FROM Departments WHERE ID = ?",
+                        (actor["Department_ID"],)
+                    ).fetchall()
+                return {
+                    "status": "success",
+                    "actor": {key: actor[key] for key in ("ID", "Type", "Department_ID")},
+                    "departments": [dict(row) for row in rows]
+                }
+            finally:
+                conn.close()
+
         if res_type == "list":
             return {
                 "status": "success",
