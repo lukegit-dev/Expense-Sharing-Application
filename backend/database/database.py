@@ -43,11 +43,16 @@ def init_db():
                 FOREIGN KEY (Department_ID) REFERENCES Departments (ID)
             );
 
-            CREATE TABLE IF NOT EXISTS Budgets_table (
+            CREATE TABLE IF NOT EXISTS Budgets (
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                Department TEXT,
-                Year INTEGER,
-                Amount REAL
+                Name TEXT NOT NULL,
+                Description TEXT,
+                Department_ID INTEGER,
+                Year INTEGER NOT NULL,
+                Amount REAL NOT NULL,
+                Classification TEXT,
+                Status TEXT DEFAULT 'open',
+                FOREIGN KEY (Department_ID) REFERENCES Departments (ID)
             );
 
             CREATE TABLE IF NOT EXISTS Expenses (
@@ -61,7 +66,7 @@ def init_db():
                 Expense_Date TEXT,
                 Description TEXT,
                 FOREIGN KEY (user_create_ID) REFERENCES Users (ID),
-                FOREIGN KEY (Budget_Assigned_ID) REFERENCES Budgets_table (ID)
+                FOREIGN KEY (Budget_Assigned_ID) REFERENCES Budgets (ID)
             );
 
             CREATE TABLE IF NOT EXISTS authentication (
