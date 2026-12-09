@@ -18,8 +18,7 @@ async function loadUser() {
 
         message.textContent = "No user has been selected.";
 
-        document.getElementById("userName").textContent =
-            "User Details";
+        document.getElementById("userName").textContent = "User Details";
 
         return;
 
