@@ -41,6 +41,16 @@ def expenses_handler(res_type, params):
             "status": "error",
             "message": str(error)
         }, 403
+from backend.budget_admin import budget_admin as _budget
+
+
+def _expense(res_type, params):
+    # Resolve the expense handler only when requested.
+    from backend import expenses
+    handler = getattr(expenses, "expense", None)
+    if handler is None:
+        return {"message": "Expense handler is not implemented"}, 501
+    return handler(res_type, params)
 
 
 def handle(resource, res_type, params):
@@ -51,7 +61,9 @@ def handle(resource, res_type, params):
         "logout": _logout,
         "users": _user_admin,
         "form": _form,
-        "expenses": expenses_handler
+        "expenses": expenses_handler,
+        "expenses": _expense,
+        "budgets": _budget
     }
 
     handler = handlers.get(resource)

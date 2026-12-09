@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
-</head>
-<body>
-    Placeholder Text
-</body>
-</html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Budgets - Expendix</title><link rel="stylesheet" href="/web/admin/admin.css"></head>
+<body><header><h1>Expendix</h1><nav><a href="/web/index.html">Home</a><a href="/web/budgets.html">Budgets</a><a href="/web/expenses.html">Expenses</a></nav></header>
+<main><h2>Budget Management</h2><p id="message" role="status"></p>
+<!-- controls -->
+<p><label for="yearFilter">Financial year</label> <select id="yearFilter"><option value="">All years</option></select> <label for="search">Search</label> <input id="search" type="search"></p>
+<div style="overflow-x:auto"><table><thead><tr id="head"><th>Name</th><th>Department</th><th>Year</th><th>Allocation</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
+<section id="details" hidden><h3>Budget details</h3><div id="detailText"></div><!-- detail controls --></section>
+<!-- form -->
+</main><script src="/web/budgets/budgets.js"></script></body></html>
