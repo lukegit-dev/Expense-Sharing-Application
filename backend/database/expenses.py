@@ -40,22 +40,31 @@ def check_department(actor, target):
 
 
 def list_expenses(actor_id=None):
-    """Return all expenses."""
+    """Return expenses visible to the current actor."""
 
     conn = get_connection()
 
     try:
-        conn.execute("BEGIN")
         actor = management_actor(conn, actor_id) if actor_id is not None else None
 
         if actor and actor["Type"] == "team_leader":
             rows = conn.execute(
-                f"SELECT * FROM Expenses WHERE Department_ID = ? ORDER BY Name",
+                """
+                SELECT Expenses.*
+                FROM Expenses
+                JOIN Users ON Expenses.user_create_ID = Users.ID
+                WHERE Users.Department_ID = ?
+                ORDER BY Expenses.Expense_Date DESC, Expenses.ID DESC
+                """,
                 (actor["Department_ID"],)
             ).fetchall()
         else:
             rows = conn.execute(
-                f"SELECT * FROM Expenses ORDER BY Name"
+                """
+                SELECT *
+                FROM Expenses
+                ORDER BY Expense_Date DESC, ID DESC
+                """
             ).fetchall()
 
         return [dict(row) for row in rows]
@@ -65,44 +74,36 @@ def list_expenses(actor_id=None):
 
 
 def find_expense(user_id, actor_id=None):
-    """Find an expense by their unique ID."""
+    """Find an expense by its unique ID."""
 
     conn = get_connection()
 
     try:
-        conn.execute("BEGIN")
         actor = management_actor(conn, actor_id) if actor_id is not None else None
+
         row = conn.execute(
-            f"SELECT * FROM Expenses WHERE ID = ?",
+            "SELECT * FROM Expenses WHERE ID = ?",
             (user_id,)
         ).fetchone()
 
         if row and actor:
-            check_department(actor, row)
+            if actor["Type"] == "team_leader":
+                expense_user = conn.execute(
+                    "SELECT Department_ID FROM Users WHERE ID = ?",
+                    (row["user_create_ID"],)
+                ).fetchone()
+
+                if not expense_user or expense_user["Department_ID"] != actor["Department_ID"]:
+                    raise PermissionError("Expense is outside your department")
 
         return dict(row) if row else None
 
     finally:
         conn.close()
 
-"""
- CREATE TABLE IF NOT EXISTS Expenses (
-                ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_create_ID INTEGER,
-                Budget_Assigned_ID INTEGER,
-                Classification TEXT,
-                Transaction_Type TEXT,
-                Type TEXT,
-                Title TEXT,
-                Amount NUMERIC,
-                Expense_Date TEXT,
-                Description TEXT,
-                FOREIGN KEY (user_create_ID) REFERENCES Users (ID),
-                FOREIGN KEY (Budget_Assigned_ID) REFERENCES Budgets_table (ID)
-            );
-"""
+
 def validate_details(data):
-    """Validate expense information."""
+    """Validate user information."""
 
     for field in ("name", "username", "email"):
         if not isinstance(data.get(field), str) or not data[field].strip():
@@ -135,11 +136,14 @@ def add_user(data, actor_id=None):
 
     try:
         conn.execute("BEGIN IMMEDIATE")
+
         if actor_id is not None:
             actor = management_actor(conn, actor_id)
+
             if actor["Type"] == "team_leader":
                 if data.get("type", "standard") != "standard":
                     raise PermissionError("Team leaders can only create standard accounts")
+
                 if str(data.get("department_id")) != str(actor["Department_ID"]):
                     raise PermissionError("You can only create users in your own department")
 
@@ -218,8 +222,10 @@ def update_user(user_id, data, actor_id=None):
 
         if actor and actor["Type"] == "team_leader":
             check_department(actor, existing)
+
             if existing["Type"] != "standard" or role != "standard":
                 raise PermissionError("Team leaders can only edit standard accounts")
+
             if str(data.get("department_id")) != str(actor["Department_ID"]):
                 raise PermissionError("Team leaders cannot transfer users between departments")
 
@@ -305,6 +311,7 @@ def remove_user(user_id, actor_id=None):
 
         if actor_id is not None:
             actor = management_actor(conn, actor_id)
+
             if actor["Type"] != "admin":
                 raise PermissionError("Only administrators can delete accounts")
 
