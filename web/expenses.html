@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +17,7 @@
             <a href="admin.html">Administration</a>
         </nav>
     </header>
-</body>
+
     <main>
         <p>
             <a href="admin.html">Administration</a> /
@@ -32,21 +33,7 @@
         <div class="filter-toolbar">
 
             <label for="search">Search:</label>
-            <input type="search" id="search" placeholder="Search Users...">
-            <label for="statusFilter">Status:</label>
-
-            <select id="statusFilter">
-                <option value="">All Statuses</option>
-                <option value="pending">Pending</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
-            </select>
-
-            <label for="departmentFilter">Department:</label>
-
-            <select id="departmentFilter">
-                <option value="">All Departments</option>
-            </select>
+            <input type="search" id="search" placeholder="Search Expenses...">
 
             <button type="button" id="resetFilters">
                 Reset Filters
@@ -62,13 +49,13 @@
             <thead>
                 <tr>
                     <th>Expense ID</th>
-                    <th>Submitted By</th>
-                    <th>Department</th>
-                    <th>Description</th>
+                    <th>Submitted By (User ID)</th>
+                    <th>Category</th>
+                    <th>Transaction Type</th>
+                    <th>Title</th>
                     <th>Amount</th>
-                    <th>Status</th>
-                    <th>Date Submitted</th>
-                    <th>Actions</th>
+                    <th>Expense Date</th>
+                    <th>Description</th>
                 </tr>
             </thead>
 
@@ -76,7 +63,7 @@
 
         </table>
 
-        <p id="pagination" hidden>
+        <p id="pagination">
 
             <button type="button" id="previousPage">
                 Previous
@@ -92,7 +79,7 @@
 
     </main>
 
-    <script src="/web/expenses/expenses.js"></script>
+    <script src="/web/expenses/expense-list.js"></script>
 
 </body>
 </html>
