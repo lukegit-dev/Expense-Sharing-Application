@@ -9,6 +9,8 @@ from backend.form import form as _form
 from backend.database.database import get_session
 from backend.database.expenses import list_expenses
 
+from backend.budget_admin import budget_admin as _budget
+
 
 def expenses_handler(res_type, params):
     """Retrieve expenses for authorised management users."""
@@ -41,7 +43,6 @@ def expenses_handler(res_type, params):
             "status": "error",
             "message": str(error)
         }, 403
-from backend.budget_admin import budget_admin as _budget
 
 
 def _expense(res_type, params):
@@ -62,7 +63,6 @@ def handle(resource, res_type, params):
         "users": _user_admin,
         "form": _form,
         "expenses": expenses_handler,
-        "expenses": _expense,
         "budgets": _budget
     }
 
