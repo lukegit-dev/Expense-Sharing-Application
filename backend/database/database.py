@@ -19,6 +19,8 @@ def get_connection():
 def init_db():
     conn = get_connection()
     try:
+        # Initialise the database tables: Departments, Users, Budgets, Expenses and Authentication.
+        # Checks if the schemas already exist before adding them.
         conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS Departments (
