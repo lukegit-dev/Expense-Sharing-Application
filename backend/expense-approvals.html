@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Approvals | Expendix</title>
+    <link rel="stylesheet" href="/web/admin/admin.css">
+</head>
+
+<body>
+    <header>
+        <h1>Expendix</h1>
+        <nav>
+            <a href="/web/index.html">Home</a>
+            <a href="/web/expenses.html">Expenses</a>
+            <a href="/web/budgets.html">Budgets</a>
+            <form action="/backend/logout/logout" method="POST">
+                <button type="submit">Log Out</button>
+            </form>
+        </nav>
+    </header>
+
+    <main>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="/web/index.html">Home</a> /
+            <a href="/web/expenses.html">Expenses</a> /
+            <span aria-current="page">Expense Approvals</span>
+        </nav>
+
+        <h2>Expense Approvals</h2>
+
+        <p>Review and approve or reject submitted expenses.</p>
+
+        <p id="approvalMessage" role="status" aria-live="polite">
+            Loading pending expenses...
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Expense ID</th>
+                    <th>Submitted By</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Expense Date</th>
+                    <th>Decision</th>
+                </tr>
+            </thead>
+
+            <tbody id="approvalTableBody"></tbody>
+        </table>
+    </main>
+
+    <script src="/web/expenses/expense-approvals.js"></script>
+</body>
+</html>
