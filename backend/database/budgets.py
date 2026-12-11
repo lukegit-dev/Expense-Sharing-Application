@@ -1,3 +1,4 @@
+
 import sqlite3
 from backend.database.database import get_connection
 
@@ -7,7 +8,29 @@ def list_budgets():
 
     try:
         rows = conn.execute(
-            "SELECT * FROM Budgets ORDER BY Year DESC, Name"
+            """
+            SELECT
+                Budgets.*,
+                COALESCE(SUM(
+                    CASE
+                        WHEN Expenses.Status = 'Approved'
+                        THEN Expenses.Amount
+                        ELSE 0
+                    END
+                ), 0) AS Spent_Amount,
+                Budgets.Amount - COALESCE(SUM(
+                    CASE
+                        WHEN Expenses.Status = 'Approved'
+                        THEN Expenses.Amount
+                        ELSE 0
+                    END
+                ), 0) AS Remaining_Amount
+            FROM Budgets
+            LEFT JOIN Expenses
+                ON Budgets.ID = Expenses.Budget_Assigned_ID
+            GROUP BY Budgets.ID
+            ORDER BY Budgets.Year DESC, Budgets.Name
+            """
         ).fetchall()
 
         return [dict(row) for row in rows]

@@ -1,91 +1,6 @@
 
-import sqlite3
-import shutil
-from pathlib import Path
-
-
-DATABASE_PATH = Path(__file__).resolve().parent / "main.db"
-BACKUP_PATH = DATABASE_PATH.with_name("main.db.before_approval.bak")
-
-
-def migrate():
-    if not DATABASE_PATH.exists():
-        raise FileNotFoundError(
-            f"Database not found: {DATABASE_PATH}"
-        )
-
-    # Create a backup before changing the database.
-    if not BACKUP_PATH.exists():
-        shutil.copy2(DATABASE_PATH, BACKUP_PATH)
-        print(f"Database backup created: {BACKUP_PATH}")
-
-    connection = sqlite3.connect(DATABASE_PATH)
-
-    try:
-        cursor = connection.cursor()
-
-        cursor.execute("PRAGMA table_info(Expenses)")
-        columns = {
-            column[1]
-            for column in cursor.fetchall()
-        }
-
-        if not columns:
-            raise RuntimeError("Expenses table was not found.")
-
-        migrations = {
-            "Status": """
-                ALTER TABLE Expenses
-                ADD COLUMN Status TEXT NOT NULL
-                DEFAULT 'Pending'
-                CHECK (Status IN ('Pending', 'Approved', 'Rejected'))
-            """,
-            "Approved_By": """
-                ALTER TABLE Expenses
-                ADD COLUMN Approved_By INTEGER
-                REFERENCES Users(ID)
-            """,
-            "Approval_Date": """
-                ALTER TABLE Expenses
-                ADD COLUMN Approval_Date TEXT
-            """,
-            "Approval_Comment": """
-                ALTER TABLE Expenses
-                ADD COLUMN Approval_Comment TEXT
-            """
-        }
-
-        for column, sql in migrations.items():
-            if column not in columns:
-                cursor.execute(sql)
-                print(f"Added column: {column}")
-            else:
-                print(f"Already exists: {column}")
-
-        connection.commit()
-
-        cursor.execute("PRAGMA table_info(Expenses)")
-        print("\nUpdated Expenses columns:")
-
-        for column in cursor.fetchall():
-            print(column[1])
-
-        print("\nMigration completed successfully.")
-
-    except Exception:
-        connection.rollback()
-        raise
-
-    finally:
-        connection.close()
-
-
-if __name__ == "__main__":
-    migrate()
-
-
-
 from datetime import datetime, timezone
+from decimal import Decimal
 
 from backend.database.database import (
     get_connection,
@@ -122,6 +37,7 @@ def expense_approval(res_type, params):
     connection = get_connection()
 
     try:
+        connection.execute("BEGIN IMMEDIATE")
         cursor = connection.cursor()
 
         cursor.execute(
@@ -170,6 +86,8 @@ def expense_approval(res_type, params):
             SELECT
                 Expenses.ID,
                 Expenses.Status,
+                Expenses.Budget_Assigned_ID,
+                Expenses.Amount,
                 Users.Department_ID
             FROM Expenses
             JOIN Users
@@ -187,7 +105,7 @@ def expense_approval(res_type, params):
                 "message": "Expense not found."
             }
 
-        # Team leaders can only decide on expenses
+        # Team leaders can only manage expenses
         # submitted by users in their own department.
         if manager["Type"] == "team_leader":
             if (
@@ -204,6 +122,56 @@ def expense_approval(res_type, params):
                 "status": "error",
                 "message": "This expense has already been processed."
             }
+
+        # Check the remaining budget before approving.
+        if (
+            res_type == "approve"
+            and expense["Budget_Assigned_ID"] is not None
+        ):
+            cursor.execute(
+                """
+                SELECT Amount
+                FROM Budgets
+                WHERE ID = ?
+                """,
+                (expense["Budget_Assigned_ID"],)
+            )
+
+            budget = cursor.fetchone()
+
+            if not budget:
+                return {
+                    "status": "error",
+                    "message": "The assigned budget could not be found."
+                }
+
+            cursor.execute(
+                """
+                SELECT COALESCE(SUM(Amount), 0) AS Total_Approved
+                FROM Expenses
+                WHERE Budget_Assigned_ID = ?
+                  AND Status = 'Approved'
+                """,
+                (expense["Budget_Assigned_ID"],)
+            )
+
+            approved_total = Decimal(
+                str(cursor.fetchone()["Total_Approved"])
+            )
+
+            budget_amount = Decimal(str(budget["Amount"]))
+            expense_amount = Decimal(str(expense["Amount"]))
+
+            remaining_budget = budget_amount - approved_total
+
+            if expense_amount > remaining_budget:
+                return {
+                    "status": "error",
+                    "message": (
+                        f"Insufficient budget. Only "
+                        f"{remaining_budget:.2f} remains."
+                    )
+                }
 
         new_status = (
             "Approved" if res_type == "approve" else "Rejected"
