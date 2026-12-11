@@ -371,7 +371,7 @@ GeeksforGeeks (n.d.) sys.path in Python. Available at: https://www.geeksforgeeks
 GeeksforGeeks (n.d.) Python – Import Module from Different Directory. Available at: https://www.geeksforgeeks.org/python/python-import-module-from-different-directory/ (Accessed: 5 December 2026).
 GeeksforGeeks (n.d.) Python SQLite. Available at: https://www.geeksforgeeks.org/python/python-sqlite/ (Accessed: 1 December 2026).
 Lucas Paganini (n.d.) Early Returns – Code Patterns in JavaScript. Available at: https://www.lucaspaganini.com/academy/early-returns-code-patterns-in-javascript/ (Accessed: 11 November 2026).
-MDN Web Docs (n.d.) Using the Fetch API. Available at: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch (Accessed: 31 November 2026).
+MDN Web Docs (n.d.) Using the Fetch API. Available at: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch (Accessed: 01 December 2026).
 MDN Web Docs (n.d.) URLSearchParams. Available at: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams (Accessed: 11 December 2026).
 MDN Web Docs (n.d.) FormData. Available at: https://developer.mozilla.org/en-US/docs/Web/API/FormData (Accessed: 11 December 2026).
 MDN Web Docs (n.d.) Sending Forms Through JavaScript. Available at: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Sending_forms_through_JavaScript (Accessed: 11 December 2026).
