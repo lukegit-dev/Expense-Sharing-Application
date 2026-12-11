@@ -18,24 +18,24 @@ from backend.database.budgets import (
 
 
 def authenticate_user(params):
-    session_id = params.get("session_id")
+    session_id = params.get("session_id")  # Gets session ID
 
-    if not session_id:
+    if not session_id:  # No session / not logged in, invalidate access
         return None, ({"message": "Authentication required"}, 401)
 
     session = get_session(session_id)
 
-    if not session:
+    if not session:  # Failed to get session from table
         return None, ({"message": "Invalid session"}, 401)
 
     user = find_user(session["user_id"])
 
-    if not user or user["User_Status"] != "enabled":
+    if not user or user["User_Status"] != "enabled":  # User account not disabled
         return None, ({"message": "Account unavailable"}, 403)
 
-    extend_session(session_id)
+    extend_session(session_id)  # Extend session time by default 15 minutes
 
-    return user, None
+    return user, None  # Return user and no error
 
 
 def can_view_budget(user, budget):
@@ -44,13 +44,13 @@ def can_view_budget(user, budget):
 
     if budget["Department_ID"] is not None:
         if budget["Department_ID"] != user["Department_ID"]:
-            return False
+            return False  # Users cannot access budget info if they do not have a department ID 
 
     if user["Type"] == "standard":
         if budget["Status"] != "open":
-            return False
+            return False  # User has access to budget info but the budget has been closed
 
-    return True
+    return True  # User can view the budget
 
 
 def budget_admin(res_type, params):
