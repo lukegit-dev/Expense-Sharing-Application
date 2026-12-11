@@ -31,9 +31,9 @@ function canEditUser(user) {
 }
 
 function departmentName(id) {
-    if (id === null || id === undefined || id === "") return "Not assigned";
-    const department = managementContext.departments.find(d => String(d.ID) === String(id));
-    return department ? department.Name : "Department " + id;
+    if (id === null || id === undefined || id === "") return "Not assigned"; // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators
+    const department = managementContext.departments.find(d => String(d.ID) === String(id)); // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find
+    return department ? department.Name : "Department " + id; // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Conditional_operator
 }
 
 function fillDepartments(select, allowUnassigned) {

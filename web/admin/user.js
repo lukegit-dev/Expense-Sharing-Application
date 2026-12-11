@@ -125,7 +125,7 @@ function displayUser(user) {
 
     const editable = canEditUser(user);
     const ownAccount = user.ID === managementContext.actor.ID;
-    document.getElementById("editLink").style.display = editable ? "" : "none";
+    document.getElementById("editLink").style.display = editable ? "" : "none"; // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Conditional_operator
     document.getElementById("resetLink").style.display = editable ? "" : "none";
     statusButton.style.display = editable && !ownAccount ? "" : "none";
     document.getElementById("removalSection").style.display = isAdmin() && !ownAccount ? "" : "none";
@@ -138,7 +138,7 @@ function displayUser(user) {
 
 // Enable or disable the selected account
 
-statusButton.addEventListener("click", async function() {
+statusButton.addEventListener("click", async function() { // https://www.w3schools.com/js/js_async_promises.asp
 
     if (!currentUser) {
         return;

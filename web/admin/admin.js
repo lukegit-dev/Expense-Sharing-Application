@@ -24,7 +24,7 @@ async function loadUsers() {
 
         await loadManagementContext();
 
-        const response = await fetch("/backend/users/list", {
+        const response = await fetch("/backend/users/list", { // https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
             cache: "no-store"
         });
 
@@ -89,7 +89,7 @@ function filterUsers() {
 
     const selectedDepartment = departmentFilter.value;
 
-    filteredUsers = allUsers.filter(function(user) {
+    filteredUsers = allUsers.filter(function(user) { // https://www.w3schools.com/jsref/jsref_filter.asp
 
         const matchesSearch =
 
@@ -154,7 +154,7 @@ function createCell(value) {
 
     const cell = document.createElement("td");
 
-    cell.textContent = value ?? "Not provided";
+    cell.textContent = value ?? "Not provided"; // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing
 
     return cell;
 
@@ -171,7 +171,7 @@ function displayUsers() {
 
     const endIndex = startIndex + usersPerPage;
 
-    const pageUsers = filteredUsers.slice(startIndex, endIndex);
+    const pageUsers = filteredUsers.slice(startIndex, endIndex); // https://www.w3schools.com/jsref/jsref_slice_array.asp
 
     for (const user of pageUsers) {
 
@@ -226,7 +226,7 @@ function displayUsers() {
         openLink.className = "action-link";
 
         openLink.href =
-            "user.html?user_id=" + encodeURIComponent(user.ID);
+            "user.html?user_id=" + encodeURIComponent(user.ID); // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent
 
         const editLink = document.createElement("a");
 

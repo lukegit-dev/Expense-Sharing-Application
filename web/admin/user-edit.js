@@ -1,6 +1,6 @@
 // Get the selected user ID from the URL
 
-const params = new URLSearchParams(window.location.search);
+const params = new URLSearchParams(window.location.search); // https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams
 const userID = params.get("user_id");
 
 const form = document.getElementById("editUser");
@@ -86,13 +86,13 @@ function populateForm(user) {
 
     const department = document.getElementById("department");
 
-    const departmentID = String(user.Department_ID ?? "");
+    const departmentID = String(user.Department_ID ?? ""); // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing
 
     department.value = departmentID;
 
     // Preserve departments missing from the current dropdown
 
-    if (departmentID && department.value !== departmentID) {
+    if (departmentID && department.value !== departmentID) { // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators
 
         const option = document.createElement("option");
 
@@ -131,10 +131,10 @@ function populateForm(user) {
 
 // Save account changes
 
-form.addEventListener("submit", async function(event) {
+form.addEventListener("submit", async function(event) { // https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Sending_forms_through_JavaScript
 
     event.preventDefault();
-    if (!originalUser || !managementContext || !canEditUser(originalUser)) return;
+    if (!originalUser || !managementContext || !canEditUser(originalUser)) return; // https://www.lucaspaganini.com/academy/early-returns-code-patterns-in-javascript/
 
     const data = {
 
@@ -228,7 +228,7 @@ form.addEventListener("submit", async function(event) {
 
         console.error(error);
 
-    } finally {
+    } finally { // https://www.w3schools.com/js/js_async_debug.asp
 
         saveButton.disabled = false;
 

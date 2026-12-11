@@ -5,10 +5,10 @@ const createButton = document.getElementById("createButton");
 
 // Submit new user information
 
-form.addEventListener("submit", async function(event) {
+form.addEventListener("submit", async function(event) { // https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Sending_forms_through_JavaScript
 
     event.preventDefault();
-    if (!managementContext) return;
+    if (!managementContext) return; // https://www.lucaspaganini.com/academy/early-returns-code-patterns-in-javascript/
 
     message.textContent = "Creating user...";
 
@@ -46,7 +46,7 @@ form.addEventListener("submit", async function(event) {
                 "Content-Type": "application/json"
             },
 
-            body: JSON.stringify(data)
+            body: JSON.stringify(data) // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify
 
         });
 
