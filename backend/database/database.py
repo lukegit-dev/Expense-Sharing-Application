@@ -76,22 +76,38 @@ def init_db():
 
             CREATE TABLE IF NOT EXISTS authentication (
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                session TEXT,
-                sessions TEXT,
                 session_id TEXT UNIQUE,
-                user INTEGER,
-                users INTEGER,
                 user_id INTEGER,
-                timelimit TEXT,
-                timelimits TEXT,
-                time_limit TEXT,
                 expires_at TEXT,
-                expiry TEXT,
                 created_at TEXT,
                 last_activity TEXT
             );
             """
         )
+
+        # Remove legacy authentication columns without resetting the database.
+        conn.execute("BEGIN IMMEDIATE")
+        auth_columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(authentication)")
+        }
+        duplicate_columns = {
+            "session": "session_id",
+            "sessions": "session_id",
+            "user": "user_id",
+            "users": "user_id",
+            "timelimit": "expires_at",
+            "timelimits": "expires_at",
+            "time_limit": "expires_at",
+            "expiry": "expires_at"
+        }
+        for old_column, current_column in duplicate_columns.items():
+            if old_column in auth_columns:
+                # Preserve a legacy value if the current field is empty.
+                conn.execute(
+                    f'UPDATE authentication SET "{current_column}" = "{old_column}" '
+                    f'WHERE "{current_column}" IS NULL AND "{old_column}" IS NOT NULL'
+                )
+                conn.execute(f'ALTER TABLE authentication DROP COLUMN "{old_column}"')
 
         # Add any missing columns to existing Expenses tables
         expense_columns = [
@@ -222,32 +238,6 @@ def create_department(name, supervisor_id=None):
         conn.close()
 
 
-# ---------- Budget helpers ----------
-
-def create_budget(department, year, amount):
-    conn = get_connection()
-    try:
-        cur = conn.execute(
-            "INSERT INTO Budgets_table (Department, Year, Amount) VALUES (?, ?, ?)",
-            (department, year, amount),
-        )
-        conn.commit()
-        return cur.lastrowid
-    finally:
-        conn.close()
-
-
-def get_budget(budget_id):
-    conn = get_connection()
-    try:
-        row = conn.execute(
-            "SELECT * FROM Budgets_table WHERE ID = ?", (budget_id,)
-        ).fetchone()
-        return dict(row) if row else None
-    finally:
-        conn.close()
-
-
 # ---------- Expense helpers ----------
 
 def create_expense(user_create_id, budget_assigned_id=None,
@@ -346,14 +336,9 @@ def create_session(user_id):
     try:
         conn.execute(
             """INSERT INTO authentication
-               (session, sessions, session_id, user, users, user_id,
-                timelimit, timelimits, time_limit, expires_at, expiry,
-                created_at, last_activity)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (session_id, session_id, session_id,
-             user_id, user_id, user_id,
-             expires, expires, expires, expires, expires,
-             now, now),
+               (session_id, user_id, expires_at, created_at, last_activity)
+               VALUES (?, ?, ?, ?, ?)""",
+            (session_id, user_id, expires, now, now),
         )
         conn.commit()
     finally:
@@ -371,7 +356,7 @@ def get_session(session_id):
         if not row:
             return None
         data = dict(row)
-        expires = data.get("expires_at") or data.get("timelimit")
+        expires = data.get("expires_at")
         if expires:
             try:
                 if datetime.fromisoformat(expires) < _now():
@@ -392,11 +377,9 @@ def extend_session(session_id, minutes=SESSION_MINUTES):
     try:
         conn.execute(
             """UPDATE authentication
-               SET timelimit = ?, timelimits = ?, time_limit = ?,
-                   expires_at = ?, expiry = ?, last_activity = ?
+               SET expires_at = ?, last_activity = ?
                WHERE session_id = ?""",
-            (new_expiry, new_expiry, new_expiry, new_expiry, new_expiry,
-             _now().isoformat(), session_id),
+            (new_expiry, _now().isoformat(), session_id),
         )
         conn.commit()
         return True
