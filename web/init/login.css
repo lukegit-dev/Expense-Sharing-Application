@@ -1,0 +1,85 @@
+/* Include padding and borders within element widths */
+/* https://www.w3schools.com/htmlcss/htmlcss_box_model.asp */
+* {
+    box-sizing: border-box;
+}
+
+/* Centre the login card on the page */
+/* https://www.w3schools.com/css/css3_flexbox.asp */
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+    color: #222;
+}
+
+/* Login container https://freefrontend.com/css-login-forms/*/
+.login-card {
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 28px;
+    width: 100%;
+    max-width: 420px;
+}
+
+/* Page headings */
+h1 {
+    color: #245a91;
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    font-size: 22px;
+}
+
+p {
+    color: #555;
+}
+
+/* Form labels and input fields */
+/* https://www.w3schools.com/css/css_form_elements.asp */
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 15px;
+    margin-bottom: 5px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #777;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+/* Login button */
+button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background-color: #245a91;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* Change button colour when hovered over */
+button:hover {
+    background-color: #163c63;
+}
+
+/* Highlight the selected input or button */
+input:focus,
+button:focus {
+    outline: 2px solid #245a91;
+}
