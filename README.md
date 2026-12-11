@@ -7,7 +7,8 @@ This is a project for an Expense Sharing Application, developed for a business t
 The group uses GitHub Projects to organise epics, user stories and development tasks, allocate responsibilities and track progress through the Backlog, Ready, In Progress, In Review and Done stages.
 
 [View the group Kanban project (Luke, Yumna and Kai)](https://github.com/users/lukegit-dev/projects/1)
-
+[Deployment (Via Python Anywhere)](https://testhertsky25aaa.pythonanywhere.com/web/index.html)
+This Deployment is temprimental and the site only provides free access one month and it requires reactivating prior to the 11th of every month. 
 ## Deployment Information
 
 Download the full zip from github [lukegit-dev/Expense-Sharing-Application](https://github.com/lukegit-dev/Expense-Sharing-Application)
