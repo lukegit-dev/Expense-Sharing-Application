@@ -271,3 +271,52 @@ We used HTML, CSS and JavaScript for the interface. Breadcrumbs allow users to n
 ### 2.1.6 Backend Structure
 
 As the Flask routing file is within its own folder for readability of the repository, Python was initially unable to import the backend dispatcher. We used `pathlib` to identify the project root without having to hardcode paths for each developer's computer.
+
+```python
+PROJECT_ROOT = str(Path(__file__).resolve().parent.parent)
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+```
+
+
+# 3.0 Agile Development
+
+We used GitHub Projects to allocate tasks and track progress through the Kanban board. Kai primarily worked on authentication and user administration, Luke on budgets and departments and Yumna on expenses and the interface. We used Git to integrate the work, with separate commits for individual changes.
+
+| Epic | User story |
+| --- | --- |
+| Authentication | As a user I want to log in so that I can access my account. |
+| Expenses | As an employee I want to submit expenses so that my spending can be recorded. |
+| Approvals | As a team leader I want to review my department's expenses. |
+| Budgets | As an administrator I want to allocate and monitor departmental budgets. |
+| Administration | As an administrator I want to manage user accounts and permissions. |
+| UI | As a user I want consistent navigation so that I can find the relevant pages. |
+
+During development we encountered a merge conflict when authentication and budget functionality were changed within the same database file. We resolved the conflict by retaining both sets of changes.
+
+| Risk | Mitigation |
+| --- | --- |
+| Database conflicts | Back up the database and coordinate schema changes. |
+| Different development environments | Use portable paths and document dependencies. |
+| Incorrect permissions | Validate access on the backend and test different roles. |
+| Limited time | Prioritise core functionality. |
+
+# 4.0 System Design
+
+The system is seperated into the frontend, Flask routing, resource handlers and database functions so that differetn features could be developed independent of one another 
+
+```mermaid 
+flowchart TD
+    subgraph Browser["🌐 https://localhost:5000"]
+        A[Web browser]
+    end
+
+    subgraph Backend["⚙️ Flask Backend"]
+        B[Flask routing] --> C[Backend dispatcher]
+        C --> D[Resource handler]
+        D --> E[(SQLite database)]
+    end
+
+    A --> B
+
+```
