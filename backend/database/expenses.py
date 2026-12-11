@@ -45,7 +45,22 @@ def list_expenses(actor_id=None):
     conn = get_connection()
 
     try:
-        actor = management_actor(conn, actor_id) if actor_id is not None else None
+        actor = conn.execute(
+            "SELECT ID, Type, User_Status, Department_ID FROM Users WHERE ID = ?",
+            (actor_id,)
+        ).fetchone()
+        if not actor or actor["User_Status"] != "enabled":
+            raise PermissionError("Account unavailable")
+        if actor["Type"] == "standard":
+            rows = conn.execute(
+                "SELECT * FROM Expenses WHERE user_create_ID = ? ORDER BY Expense_Date DESC, ID DESC",
+                (actor_id,)
+            ).fetchall()
+            return [dict(row) for row in rows]
+        if actor["Type"] not in ("admin", "team_leader"):
+            raise PermissionError("Expense access required")
+        if actor["Type"] == "team_leader" and actor["Department_ID"] is None:
+            raise PermissionError("No department assigned")
 
         if actor and actor["Type"] == "team_leader":
             rows = conn.execute(

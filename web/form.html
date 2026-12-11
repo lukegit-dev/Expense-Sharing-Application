@@ -20,7 +20,8 @@
 
         <p>Complete the form below to submit an expense request.</p>
 
-        <form action="/backend/form/submit" method="POST">
+        <p id="expenseMessage" role="status" aria-live="polite"></p>
+        <form id="expenseForm" action="/backend/form/submit" method="POST">
 
             <label for="title">Expense Title:</label>
             <input
@@ -98,5 +99,6 @@
         </form>
     </main>
 
+    <script src="/web/expenses/expense-create.js"></script>
 </body>
 </html>

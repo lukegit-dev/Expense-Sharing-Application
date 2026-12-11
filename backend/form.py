@@ -3,10 +3,13 @@ from flask import request, session
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from backend.database.database import get_session, create_expense
+from backend.database.database import get_session, create_expense, get_user_by_id
 
 
 def form(res_type, params):
+
+    if res_type != "submit":
+        return {"status": "error", "message": "Unknown operation"}, 404
 
     if request.method != "POST":
         return {
@@ -27,6 +30,9 @@ def form(res_type, params):
         }, 401
 
     user_id = record["user_id"]
+    user = get_user_by_id(user_id)
+    if not user or user["User_Status"] != "enabled":
+        return {"status": "error", "message": "Account unavailable"}, 403
 
     # Retrieve submitted information
     title = params.get("title")
@@ -62,7 +68,7 @@ def form(res_type, params):
     try:
         amount = Decimal(str(amount))
 
-        if not amount.is_finite() or amount <= 0:
+        if not amount.is_finite() or amount <= 0 or amount > Decimal("999999999.99") or amount != amount.quantize(Decimal("0.01")):
             raise ValueError
 
     except (InvalidOperation, ValueError, TypeError):
@@ -91,7 +97,7 @@ def form(res_type, params):
     if (
         not isinstance(transaction_type, str)
         or not transaction_type.strip()
-        or len(transaction_type.strip()) > 50
+        or transaction_type.strip() not in ("Purchase", "Reimbursement", "Other")
     ):
         return {
             "status": "error",
