@@ -286,3 +286,7 @@ button:hover {
     background-color: #f5e1e1;
     color: #982b2b;
 }
+/* Breadcrumb navigation */
+.breadcrumb { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; font-size: 14px; color: #555; }
+.breadcrumb a { margin: 0; color: #245a91; }
+.breadcrumb [aria-current="page"] { font-weight: bold; }

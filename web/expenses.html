@@ -19,15 +19,15 @@
     </header>
 
     <main>
-        <p>
-            <a href="admin.html">Administration</a> /
-            Expense Management
-        </p>
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/web/index.html">Home</a> / <span aria-current="page">Expense Management</span></nav>
 
         <h2>Expense Management</h2>
 
         <p>
             Manage and review expenses.
+        </p>
+        <p id="createExpense" hidden>
+            <button type="button" onclick="window.location.href='form.html'">Create Expense</button>
         </p>
 
         <div class="filter-toolbar">
