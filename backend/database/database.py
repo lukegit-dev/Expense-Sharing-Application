@@ -1,4 +1,3 @@
-
 import os
 import sqlite3
 import uuid
@@ -65,7 +64,13 @@ def init_db():
                 Amount NUMERIC,
                 Expense_Date TEXT,
                 Description TEXT,
+                Status TEXT NOT NULL DEFAULT 'Pending'
+                    CHECK (Status IN ('Pending', 'Approved', 'Rejected')),
+                Approved_By INTEGER,
+                Approval_Date TEXT,
+                Approval_Comment TEXT,
                 FOREIGN KEY (user_create_ID) REFERENCES Users (ID),
+                FOREIGN KEY (Approved_By) REFERENCES Users (ID),
                 FOREIGN KEY (Budget_Assigned_ID) REFERENCES Budgets (ID)
             );
 
