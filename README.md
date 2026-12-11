@@ -16,12 +16,10 @@ The group uses GitHub Projects to organise epics, user stories and development t
 - [2.0 Features](#20-features)
 - [3.0 Agile Development](#30-agile-development)
 - [4.0 System Design](#40-system-design)
-- [5.0 Testing](#50-testing)
-- [6.0 Installation and Deployment](#60-installation-and-deployment)
-- [7.0 User Guide](#70-user-guide)
-- [8.0 Known Limitations](#80-known-limitations)
-- [9.0 Project Evaluation](#90-project-evaluation)
-- [10. References (code)](#10-references-code)
+- [5.0 User Guide](#70-user-guide)
+- [6.0 Known Limitations](#80-known-limitations)
+- [7.0 Project Evaluation](#90-project-evaluation)
+- [8. References (code)](#10-references-code)
 
 
 # 1 Project Overview
