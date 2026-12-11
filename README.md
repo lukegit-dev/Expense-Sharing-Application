@@ -327,3 +327,73 @@ flowchart TD
     A --> B
 
 ```
+
+## 4.1 Database Design 
+We chose SQLite as it allowed us to work on the application without needing a database centrally for all of us. This also meant we could all seperately work with our own databases without haviong to setup complicated DBMS Systems to handle development conflicts. The database we designed is split into 5 tables:
+
+
+| Table | Purpose |
+|---|---|
+| Users | Stores user accounts, passwords (hashed) and roles. |
+| Departments | Stores departments and their supervisors. |
+| Budgets | Stores budget allocations and financial information. |
+| Expenses | Stores expenses and their associated budgets. |
+| authentication | Stores user sessions and their expiration times. |
+
+## 4.2 System Behaviour
+
+The application uses Flask to receive requests from the frontend and pass them to the relevant backend function. Before retrieving or modifying information, the backend checks the user's session and their permissions.
+
+| Function | Behaviour |
+|---|---|
+| Authentication | Validate credentials, create session, redirect to dashboard. |
+| Create | Validate permissions and input, insert record into database. |
+| Read | Validate permissions, retrieve permitted records. |
+| Update | Validate permissions and input, update existing record. |
+| Delete | Validate permissions, remove selected record where supported. |
+| Logout | Delete authentication session, return to login page. |
+
+# 5.0 Known Limitations
+
+Due to the time constraints of the project, we prioritised the core functionality of the application. If we were to continue development, there are several areas we would improve.
+
+| Limitation | Future improvement |
+|---|---|
+| SQLite | Move to a database server such as PostgreSQL for larger deployments. |
+| Accessibility | Further testing with assistive technologies. |
+| Department management | Expand department administration functionality. |
+| Financial reporting | Introduce downloadable reports and graphs. |
+| Security | Move hardcoded credentials and secret keys outside the source code. |
+
+# 6.0 References (Code)
+FreeFrontend (n.d.) CSS Login Forms. Available at: https://freefrontend.com/css-login-forms/ (Accessed: 11 December 2026).
+GeeksforGeeks (n.d.) sys.path in Python. Available at: https://www.geeksforgeeks.org/python/sys-path-in-python/ (Accessed: 2 December 2026).
+GeeksforGeeks (n.d.) Python – Import Module from Different Directory. Available at: https://www.geeksforgeeks.org/python/python-import-module-from-different-directory/ (Accessed: 5 December 2026).
+GeeksforGeeks (n.d.) Python SQLite. Available at: https://www.geeksforgeeks.org/python/python-sqlite/ (Accessed: 1 December 2026).
+Lucas Paganini (n.d.) Early Returns – Code Patterns in JavaScript. Available at: https://www.lucaspaganini.com/academy/early-returns-code-patterns-in-javascript/ (Accessed: 11 November 2026).
+MDN Web Docs (n.d.) Using the Fetch API. Available at: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch (Accessed: 31 November 2026).
+MDN Web Docs (n.d.) URLSearchParams. Available at: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams (Accessed: 11 December 2026).
+MDN Web Docs (n.d.) FormData. Available at: https://developer.mozilla.org/en-US/docs/Web/API/FormData (Accessed: 11 December 2026).
+MDN Web Docs (n.d.) Sending Forms Through JavaScript. Available at: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Sending_forms_through_JavaScript (Accessed: 11 December 2026).
+MDN Web Docs (n.d.) Conditional (Ternary) Operator. Available at: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Conditional_operator (Accessed: 8 December 2026).
+MDN Web Docs (n.d.) Async Function. Available at: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function (Accessed: 1 December 2026).
+MDN Web Docs (n.d.) JSON.stringify(). Available at: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify (Accessed: 8 December 2026).
+Pallets (n.d.) Flask Documentation – Quickstart. Available at: https://flask.palletsprojects.com/en/stable/quickstart/ (Accessed: 11 December 2026).
+Pallets (n.d.) Werkzeug Documentation – Utilities. Available at: https://werkzeug.palletsprojects.com/en/stable/utils/ (Accessed: 11 December 2026).
+Python Software Foundation (n.d.) pathlib – Object-Oriented Filesystem Paths. Available at: https://docs.python.org/3/library/pathlib.html (Accessed: 9 December 2026).
+Python Software Foundation (n.d.) sys – System-Specific Parameters and Functions. Available at: https://docs.python.org/3/library/sys.html (Accessed: 10 December 2026).
+Python Software Foundation (n.d.) sqlite3 – DB-API 2.0 Interface for SQLite Databases. Available at: https://docs.python.org/3/library/sqlite3.html (Accessed: 10 December 2026).
+RandomKeygen (n.d.) Random Hex Generator. Available at: https://randomkeygen.com/random-hex (Accessed: 10 December 2026).
+Stack Overflow (n.d.) Python Directory Settings – Path(file).resolve().parent. Available at: https://stackoverflow.com/questions/78466287/python-directory-settings-path-file-resolve-parent (Accessed: 10 December 2026).
+W3Schools (n.d.) CSS Flexbox. Available at: https://www.w3schools.com/css/css3_flexbox.asp (Accessed: 11 December 2026).
+W3Schools (n.d.) HTML & CSS Box Model. Available at: https://www.w3schools.com/htmlcss/htmlcss_box_model.asp (Accessed: 29 November 2026).
+W3Schools (n.d.) CSS Form Elements. Available at: https://www.w3schools.com/css/css_form_elements.asp (Accessed: 8 November 2026).
+W3Schools (n.d.) JavaScript Array filter() Method. Available at: https://www.w3schools.com/jsref/jsref_filter.asp (Accessed: 2 December 2026).
+W3Schools (n.d.) JavaScript Array sort() Method. Available at: https://www.w3schools.com/jsref/jsref_sort.asp (Accessed: 9 December 2026).
+W3Schools (n.d.) JavaScript Array slice() Method. Available at: https://www.w3schools.com/jsref/jsref_slice_array.asp (Accessed: 11 November 2026).
+W3Schools (n.d.) JavaScript Array Iteration. Available at: https://www.w3schools.com/js/js_array_iteration.asp (Accessed: 26 November 2026).
+W3Schools (n.d.) HTML DOM Document createElement() Method. Available at: https://www.w3schools.com/jsref/met_document_createelement.asp (Accessed: 18 December 2026).
+W3Schools (n.d.) HTML DOM Element addEventListener() Method. Available at: https://www.w3schools.com/jsref/met_element_addeventlistener.asp (Accessed: 11 December 2026).
+W3Schools (n.d.) SQL WHERE Clause. Available at: https://www.w3schools.com/sql/sql_where.asp (Accessed: 11 December 2026).
+W3Schools (n.d.) SQL UPDATE Statement. Available at: https://www.w3schools.com/sql/sql_update.asp (Accessed: 11 December 2026).
+W3Schools (n.d.) SQL Examples. Available at: https://www.w3schools.com/sql/sql_examples.asp (Accessed: 11 December 2026).
