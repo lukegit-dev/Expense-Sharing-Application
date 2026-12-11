@@ -26,8 +26,7 @@ The group uses GitHub Projects to organise epics, user stories and development t
 
 # 1 Project Overview
 
-Overview of topics to be discussed
-
+Expendix is a web based application designed to allow businesses to manage expenses and budgets in one place rather than relying on seperate spreadsheets. Standard users can submit their expenses, Team Leaders can manage their teams expenses and users, while Finance Admins can do it all create budgets allocate funds, create new users move them between teams and more. 
 ## 1.1 Initial System Specification
 
 The requirements for the Expense-Sharing Application have been identified while accommodating the needs of the target users. They have been split into two categories (Functional and Nonfunctional requirements). Functional requirements show the core features and operations that the application must provide, while non-functional requirements make sure that the application is up to standards in terms of usability, accessibility, and performance. These requirements will guide the design and development of the application ensuring the applications is built to a satisfactory standard.
@@ -66,7 +65,16 @@ The requirements for the Expense-Sharing Application have been identified while 
 | 9       | Department management  | Authorised users should be able to view and manage department information.                                                                                                                |
 | 10      | Expense history        | The submitted expenses should be tracked and be able to be viewed at later dates.                                                                                                         |
 
-- Coming soon
+#### 1.1.2.1 Non Functional Requirements 
+
+| Requirement | Description |
+| --- | --- |
+| Usability | Forms and navigation should be consistent and easy to understand. |
+| Security | Passwords should be hashed and access checked on the backend. |
+| Compatibility | The application should work across the team's development environments and common browsers. |
+| Maintainability | Frontend, routing and database operations should be separated. |
+| Data integrity | Inputs should be validated before records are written. |
+
 
 ### 1.1.3 Interaction Design
 
