@@ -8,6 +8,15 @@ The group uses GitHub Projects to organise epics, user stories and development t
 
 [View the group Kanban project (Luke, Yumna and Kai)](https://github.com/users/lukegit-dev/projects/1)
 
+## Deployment Information
+
+Download the full zip from github [lukegit-dev/Expense-Sharing-Application](https://github.com/lukegit-dev/Expense-Sharing-Application)
+Execute command in the root directory of the project
+```terminal 
+python3 flask/flask-routing.py
+
+alternatively
+py flask/flask-routing.py
 # Table of Contents
 
 - [1.0 Project Overview](#10-project-overview)
@@ -18,8 +27,7 @@ The group uses GitHub Projects to organise epics, user stories and development t
 - [4.0 System Design](#40-system-design)
 - [5.0 User Guide](#70-user-guide)
 - [6.0 Known Limitations](#80-known-limitations)
-- [7.0 Project Evaluation](#90-project-evaluation)
-- [8. References (code)](#10-references-code)
+- [7. References (code)](#10-references-code)
 
 
 # 1 Project Overview
