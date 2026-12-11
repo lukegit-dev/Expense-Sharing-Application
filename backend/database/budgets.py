@@ -109,6 +109,21 @@ def update_budget(budget_id, data):
     conn = get_connection()
 
     try:
+        spent = conn.execute(
+            """
+            SELECT COALESCE(SUM(Amount), 0)
+            FROM Expenses
+            WHERE Budget_Assigned_ID = ?
+              AND Status = 'Approved'
+            """,
+            (budget_id,)
+        ).fetchone()[0]
+
+        if float(data["amount"]) < spent:
+            raise ValueError(
+                f"Budget amount cannot be less than the £{spent:.2f} already spent."
+            )
+
         cursor = conn.execute(
             """
             UPDATE Budgets
