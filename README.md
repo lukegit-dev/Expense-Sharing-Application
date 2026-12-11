@@ -392,7 +392,7 @@ W3Schools (n.d.) JavaScript Array filter() Method. Available at: https://www.w3s
 W3Schools (n.d.) JavaScript Array sort() Method. Available at: https://www.w3schools.com/jsref/jsref_sort.asp (Accessed: 9 December 2026).
 W3Schools (n.d.) JavaScript Array slice() Method. Available at: https://www.w3schools.com/jsref/jsref_slice_array.asp (Accessed: 11 November 2026).
 W3Schools (n.d.) JavaScript Array Iteration. Available at: https://www.w3schools.com/js/js_array_iteration.asp (Accessed: 26 November 2026).
-W3Schools (n.d.) HTML DOM Document createElement() Method. Available at: https://www.w3schools.com/jsref/met_document_createelement.asp (Accessed: 18 December 2026).
+W3Schools (n.d.) HTML DOM Document createElement() Method. Available at: https://www.w3schools.com/jsref/met_document_createelement.asp (Accessed: 18 November 2026).
 W3Schools (n.d.) HTML DOM Element addEventListener() Method. Available at: https://www.w3schools.com/jsref/met_element_addeventlistener.asp (Accessed: 11 December 2026).
 W3Schools (n.d.) SQL WHERE Clause. Available at: https://www.w3schools.com/sql/sql_where.asp (Accessed: 11 December 2026).
 W3Schools (n.d.) SQL UPDATE Statement. Available at: https://www.w3schools.com/sql/sql_update.asp (Accessed: 11 December 2026).
