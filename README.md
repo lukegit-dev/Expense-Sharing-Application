@@ -251,3 +251,23 @@ Luca is a Systems Administrator at FMO, based in Welwyn Garden City. He is comfo
 **Authentication pathway (python)** Develop the authentication backend, accept the provided username/email and hashed password and compare with the recorded entry in the database and if present
 
 **Authentication UI/Functionality (HTML and python)** Develop the basic ui front end, purely the form and the making of the post request, tjhis is to test the functionality. IT does not need css, styling etc.
+
+### 2.1.2 Expense Management
+
+Users submit expenses through an HTML form which passes the details to the backend for validation and storage. Expenses are listed according to the user's role and department. Administrators and team leaders can approve or reject eligible expenses, with the decision recorded in the database.
+
+### 2.1.3 Budget Management
+
+Budgets are stored against a department or the organisation as a whole. The budget interface allows users to search, filter and view permitted budgets, whilst administrators can create new allocations. Budget and expense records are related through the assigned budget ID.
+
+### 2.1.4 User and Department Administration
+
+Administrators can create, view, edit and delete accounts. Team leaders can manage permitted standard accounts within their department. The user listing uses JavaScript to retrieve records from the backend and supports searching, filtering and pagination. The backend validates account details and prevents the removal of the last enabled administrator.
+
+### 2.1.5 UI and Accessibility
+
+We used HTML, CSS and JavaScript for the interface. Breadcrumbs allow users to navigate between pages and the shared stylesheet gives forms and tables a consistent appearance. Permissions are checked on the backend rather than relying on hiding buttons.
+
+### 2.1.6 Backend Structure
+
+As the Flask routing file is within its own folder for readability of the repository, Python was initially unable to import the backend dispatcher. We used `pathlib` to identify the project root without having to hardcode paths for each developer's computer.
