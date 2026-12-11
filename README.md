@@ -10,12 +10,23 @@ The group uses GitHub Projects to organise epics, user stories and development t
 
 # Table of Contents
 
-- Coming soon
+- [1.0 Project Overview](#10-project-overview)
+- [1.1 Initial System Specification](#11-initial-system-specification)
+- [1.2 Target Audience](#12-target-audience)
+- [2.0 Features](#20-features)
+- [3.0 Agile Development](#30-agile-development)
+- [4.0 System Design](#40-system-design)
+- [5.0 Testing](#50-testing)
+- [6.0 Installation and Deployment](#60-installation-and-deployment)
+- [7.0 User Guide](#70-user-guide)
+- [8.0 Known Limitations](#80-known-limitations)
+- [9.0 Project Evaluation](#90-project-evaluation)
+- [10. References (code)](#10-references-code)
+
 
 # 1 Project Overview
 
-Overview of topics to be discussed
-
+Expendix is a web based application designed to allow businesses to manage expenses and budgets in one place rather than relying on seperate spreadsheets. Standard users can submit their expenses, Team Leaders can manage their teams expenses and users, while Finance Admins can do it all create budgets allocate funds, create new users move them between teams and more. 
 ## 1.1 Initial System Specification
 
 The requirements for the Expense-Sharing Application have been identified while accommodating the needs of the target users. They have been split into two categories (Functional and Nonfunctional requirements). Functional requirements show the core features and operations that the application must provide, while non-functional requirements make sure that the application is up to standards in terms of usability, accessibility, and performance. These requirements will guide the design and development of the application ensuring the applications is built to a satisfactory standard.
@@ -54,7 +65,16 @@ The requirements for the Expense-Sharing Application have been identified while 
 | 9       | Department management  | Authorised users should be able to view and manage department information.                                                                                                                |
 | 10      | Expense history        | The submitted expenses should be tracked and be able to be viewed at later dates.                                                                                                         |
 
-- Coming soon
+#### 1.1.2.1 Non Functional Requirements 
+
+| Requirement | Description |
+| --- | --- |
+| Usability | Forms and navigation should be consistent and easy to understand. |
+| Security | Passwords should be hashed and access checked on the backend. |
+| Compatibility | The application should work across the team's development environments and common browsers. |
+| Maintainability | Frontend, routing and database operations should be separated. |
+| Data integrity | Inputs should be validated before records are written. |
+
 
 ### 1.1.3 Interaction Design
 
@@ -151,11 +171,11 @@ The initial interface designs were produced with the following considerations:
 
 ### 1.1.4 Core Behaviour
 
-- Coming soon
+When a user logs in, the backend validates their credentials and creates a session. Requests made through the interface are passed through Flask to the relevant backend resource handler, which checks permissions and retrieves or modifies records in the SQLite database. The result is returned to the frontend.
 
 ## 1.2 Target Audience
 
-Overview of who this is aimed at
+The application is aimed at employees, team leaders, finance staff and system administrators. The following profiles were developed to identify their different requirements.
 
 ### 1.2.1 User Profiles
 
@@ -231,3 +251,23 @@ Luca is a Systems Administrator at FMO, based in Welwyn Garden City. He is comfo
 **Authentication pathway (python)** Develop the authentication backend, accept the provided username/email and hashed password and compare with the recorded entry in the database and if present
 
 **Authentication UI/Functionality (HTML and python)** Develop the basic ui front end, purely the form and the making of the post request, tjhis is to test the functionality. IT does not need css, styling etc.
+
+### 2.1.2 Expense Management
+
+Users submit expenses through an HTML form which passes the details to the backend for validation and storage. Expenses are listed according to the user's role and department. Administrators and team leaders can approve or reject eligible expenses, with the decision recorded in the database.
+
+### 2.1.3 Budget Management
+
+Budgets are stored against a department or the organisation as a whole. The budget interface allows users to search, filter and view permitted budgets, whilst administrators can create new allocations. Budget and expense records are related through the assigned budget ID.
+
+### 2.1.4 User and Department Administration
+
+Administrators can create, view, edit and delete accounts. Team leaders can manage permitted standard accounts within their department. The user listing uses JavaScript to retrieve records from the backend and supports searching, filtering and pagination. The backend validates account details and prevents the removal of the last enabled administrator.
+
+### 2.1.5 UI and Accessibility
+
+We used HTML, CSS and JavaScript for the interface. Breadcrumbs allow users to navigate between pages and the shared stylesheet gives forms and tables a consistent appearance. Permissions are checked on the backend rather than relying on hiding buttons.
+
+### 2.1.6 Backend Structure
+
+As the Flask routing file is within its own folder for readability of the repository, Python was initially unable to import the backend dispatcher. We used `pathlib` to identify the project root without having to hardcode paths for each developer's computer.
