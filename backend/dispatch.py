@@ -10,6 +10,7 @@ from backend.database.database import get_session
 from backend.database.expenses import list_expenses
 
 from backend.budget_admin import budget_admin as _budget
+from backend.expense_approval import expense_approval
 
 
 def expenses_handler(res_type, params):
@@ -63,7 +64,8 @@ def handle(resource, res_type, params):
         "users": _user_admin,
         "form": _form,
         "expenses": expenses_handler,
-        "budgets": _budget
+        "budgets": _budget,
+        "expense_approval": expense_approval
     }
 
     handler = handlers.get(resource)
