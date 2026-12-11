@@ -1,3 +1,4 @@
+
 import os
 import sqlite3
 import uuid
@@ -224,12 +225,26 @@ def create_department(name, supervisor_id=None):
 
 # ---------- Budget helpers ----------
 
-def create_budget(department, year, amount):
+def create_budget(department, year, amount, name=None,
+                  description=None, classification=None, status="open"):
     conn = get_connection()
     try:
         cur = conn.execute(
-            "INSERT INTO Budgets_table (Department, Year, Amount) VALUES (?, ?, ?)",
-            (department, year, amount),
+            """
+            INSERT INTO Budgets
+                (Name, Description, Department_ID, Year, Amount,
+                 Classification, Status)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                name or f"Department {department} Budget",
+                description,
+                department,
+                year,
+                amount,
+                classification,
+                status
+            ),
         )
         conn.commit()
         return cur.lastrowid
@@ -241,7 +256,7 @@ def get_budget(budget_id):
     conn = get_connection()
     try:
         row = conn.execute(
-            "SELECT * FROM Budgets_table WHERE ID = ?", (budget_id,)
+            "SELECT * FROM Budgets WHERE ID = ?", (budget_id,)
         ).fetchone()
         return dict(row) if row else None
     finally:
@@ -280,7 +295,6 @@ def create_expense(user_create_id, budget_assigned_id=None,
 
     finally:
         conn.close()
-
 
 
 def get_expenses_by_user(user_id):
