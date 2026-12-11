@@ -46,15 +46,6 @@ def expenses_handler(res_type, params):
         }, 403
 
 
-def _expense(res_type, params):
-    # Resolve the expense handler only when requested.
-    from backend import expenses
-    handler = getattr(expenses, "expense", None)
-    if handler is None:
-        return {"message": "Expense handler is not implemented"}, 501
-    return handler(res_type, params)
-
-
 def handle(resource, res_type, params):
     params = dict(params or {})
 
