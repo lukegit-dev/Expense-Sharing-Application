@@ -1,3 +1,4 @@
+
 const tableBody = document.getElementById("budgetTableBody");
 const message = document.getElementById("message");
 const search = document.getElementById("search");
@@ -107,6 +108,14 @@ function displayBudgets() {
         row.insertCell().textContent = name;
         row.insertCell().textContent = budget.Year + "/" + (Number(budget.Year) + 1);
         row.insertCell().textContent = "£" + Number(budget.Amount).toLocaleString(
+            "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        );
+
+        row.insertCell().textContent = "£" + Number(budget.Spent_Amount).toLocaleString(
+            "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        );
+
+        row.insertCell().textContent = "£" + Number(budget.Remaining_Amount).toLocaleString(
             "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }
         );
 
