@@ -171,11 +171,11 @@ The initial interface designs were produced with the following considerations:
 
 ### 1.1.4 Core Behaviour
 
-- Coming soon
+When a user logs in, the backend validates their credentials and creates a session. Requests made through the interface are passed through Flask to the relevant backend resource handler, which checks permissions and retrieves or modifies records in the SQLite database. The result is returned to the frontend.
 
 ## 1.2 Target Audience
 
-Overview of who this is aimed at
+The application is aimed at employees, team leaders, finance staff and system administrators. The following profiles were developed to identify their different requirements.
 
 ### 1.2.1 User Profiles
 
