@@ -3,7 +3,7 @@ from flask import request, session
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from backend.database.database import get_session, create_expense, get_user_by_id
+from backend.database.database import (get_session, create_expense, get_user_by_id,get_connection)
 
 
 def form(res_type, params):
@@ -125,12 +125,42 @@ def form(res_type, params):
             "message": "Invalid expense description"
         }, 400
 
+    # Automatically find a matching departmental budget
+    budget_assigned_id = None
+
+    if user.get("Department_ID") is not None:
+        conn = get_connection()
+        try:
+            budget = conn.execute(
+                """
+                SELECT ID
+                FROM Budgets
+                WHERE Department_ID = ?
+                  AND Year = ?
+                  AND Classification = ?
+                  AND LOWER(Status) = 'open'
+                ORDER BY ID ASC
+                LIMIT 1
+                """,
+                (
+                    user["Department_ID"],
+                    expense_date.year,
+                    category
+                )
+            ).fetchone()
+
+            if budget:
+                budget_assigned_id = budget["ID"]
+
+        finally:
+            conn.close()
+
     # Save expense
     # Budget assignment is deliberately left unset for employees.
     # Expense Type is not used.
     expense_id = create_expense(
         user_create_id=user_id,
-        budget_assigned_id=None,
+        budget_assigned_id=budget_assigned_id,
         classification=category,
         transaction_type=transaction_type,
         title=title,
