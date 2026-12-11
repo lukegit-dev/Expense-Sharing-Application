@@ -66,7 +66,7 @@ def form(res_type, params):
 
     # Validate amount
     try:
-        amount = Decimal(str(amount))
+        amount = Decimal(str(amount)) # https://docs.python.org/3/library/decimal.html
 
         if not amount.is_finite() or amount <= 0 or amount > Decimal("999999999.99") or amount != amount.quantize(Decimal("0.01")):
             raise ValueError

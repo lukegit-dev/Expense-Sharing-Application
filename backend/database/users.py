@@ -142,7 +142,7 @@ def add_user(data, actor_id=None):
                 data["username"].strip(),
                 data["email"].strip(),
                 data.get("address"),
-                generate_password_hash(password),
+                generate_password_hash(password), # https://werkzeug.palletsprojects.com/en/stable/utils/#werkzeug.security.generate_password_hash
                 data.get("department_id") or None,
                 data.get("title"),
                 data.get("title_m"),

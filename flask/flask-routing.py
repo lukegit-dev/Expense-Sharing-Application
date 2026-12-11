@@ -6,7 +6,7 @@ from pathlib import Path
 PROJECT_ROOT = str(Path(__file__).resolve().parent.parent) # https://stackoverflow.com/questions/78466287/python-directory-settings-path-file-resolve-parent
 
 if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
+    sys.path.insert(0, PROJECT_ROOT) # https://www.geeksforgeeks.org/python/sys-path-in-python/
 
 from flask import Flask, request, jsonify, send_from_directory, redirect, session, render_template, make_response
 from backend.dispatch import handle as backend_handle

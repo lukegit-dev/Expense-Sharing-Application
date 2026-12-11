@@ -10,7 +10,7 @@ DB_PATH = os.path.abspath(
 
 
 def get_connection():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH) # https://docs.python.org/3/library/sqlite3.html
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
@@ -324,7 +324,7 @@ def validate_user(identifier, password):
     
     stored = user.get("password_hash")
     
-    if stored is None or not check_password_hash(stored, password or ""):
+    if stored is None or not check_password_hash(stored, password or ""): # https://werkzeug.palletsprojects.com/en/stable/utils/#werkzeug.security.check_password_hash
         return None
 
     if (user.get("User_Status") or "enabled").lower() != "enabled":
@@ -334,7 +334,7 @@ def validate_user(identifier, password):
 
 
 def create_session(user_id):
-    session_id = str(uuid.uuid4())
+    session_id = str(uuid.uuid4()) # https://docs.python.org/3/library/uuid.html
     now = _now().isoformat()
     expires = _expires()
     conn = get_connection()
